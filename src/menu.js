@@ -48,7 +48,7 @@
   get('v15Back').addEventListener('click',()=>showMenu('title'));
   get('v15Play').addEventListener('click',()=>{
     if(!selected.playable)return;
-    selectCharacter(selected.id);menu.hidden=true;game.hidden=false;
+    sound.unlock();selectCharacter(selected.id);menu.hidden=true;game.hidden=false;
     reset();setState('run');get('battle').focus({preventScroll:true});
   });
   get('v15Return').addEventListener('click',()=>{
