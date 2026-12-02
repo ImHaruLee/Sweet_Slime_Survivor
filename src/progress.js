@@ -23,5 +23,5 @@ const progress=(()=>{
   lastResult={won,time:Math.floor(elapsed),kills,level,sugar:runSugar,tier:runTier,chain:runChain,...campaign.summary(),unlocked:Object.keys(UNLOCKS).filter(id=>unlocked(id)&&!before.includes(id))};return lastResult;
  }
  function result(){if(!lastResult)return '';const r=lastResult;return '생존 '+Math.floor(r.time/60)+'분 '+r.time%60+'초 · Lv.'+r.level+' · '+r.kills+'마리 처치<br>보스 '+r.bosses+' · 유물 '+r.relics.length+'/2 · 최대 합체 '+(r.tier+1)+'단계 · 연쇄 ×'+r.chain+(r.unlocked.length?'<br>✨ 해금: '+r.unlocked.map(id=>CHARACTERS.find(c=>c.id===id).name).join(', '):'');}
- return {begin,finish,discover,merged,sugar:()=>{if(active)runSugar++;},unlocked,record:()=>data,seen:(k,id)=>data.discovered[k]?.includes(String(id))||runDiscover[k]?.has(String(id)),result,available:()=>available,reset(){data=blank();save();}};
+ return {begin,finish,discover,merged,sugar:()=>{if(active)runSugar++;},unlocked,record:()=>data,seen:(k,id)=>data.discovered[k]?.includes(String(id))||runDiscover[k]?.has(String(id)),result,available:()=>available,reset(){data=blank();active=false;runSugar=runTier=runChain=0;runDiscover={};lastResult=null;save();}};
 })();
