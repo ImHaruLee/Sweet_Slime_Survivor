@@ -1,0 +1,11 @@
+/* V18–20 feedback and audio controls */
+.audio-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 16px;color:#e5bfd4;font-size:12px}
+.audio-controls input{width:100px;accent-color:#e9a3c9}
+.audio-controls button{font-size:12px;padding:7px 12px}
+.xp-flight{position:fixed;z-index:999;pointer-events:none;color:#fff2ad;font-weight:900;font-size:16px;text-shadow:0 1px 4px #6b345b,0 0 8px #ffca75;animation:xpTravel .7s cubic-bezier(.25,.65,.35,1) forwards}
+@keyframes xpTravel{0%{transform:translate(-50%,-50%) scale(1.2);opacity:1}75%{opacity:1}100%{transform:translate(calc(var(--dx) - 50%),calc(var(--dy) - 50%)) scale(.55);opacity:0}}
+.xp-flash{animation:xpFlash .48s ease-out}.combo-flash{animation:comboFlash .34s ease-out}.evolution-flash{animation:evoFlash .5s ease-out}
+@keyframes xpFlash{0%{box-shadow:0 0 18px 5px #ffe2a9}100%{box-shadow:none}}
+@keyframes comboFlash{0%{filter:brightness(1.22)}100%{filter:brightness(1)}}
+@keyframes evoFlash{0%{filter:brightness(1.5) saturate(1.3)}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.xp-flight{animation:none;opacity:.9}.xp-flash,.combo-flash,.evolution-flash{animation:none}}
