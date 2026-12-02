@@ -1,4 +1,4 @@
-/* V16–17: character data is fixed for the entire run. */
+/* V20.1: shared convex wall geometry for collision, drawing and menu previews. */
 const CHARACTERS = [
   {
     "id": "milky",
@@ -15,11 +15,11 @@ const CHARACTERS = [
     "desc": "특별한 위장을 가진 배고픈 떠돌이. 전투와 합체를 균형 있게 즐길 수 있습니다.",
     "playable": true,
     "start": "bolt",
-    "corner": 0,
     "bounce": 0.13,
     "wall": 0.3,
     "restitution": 0.52,
-    "heal": 0
+    "heal": 0,
+    "geometry": "rect"
   },
   {
     "id": "pudding",
@@ -36,11 +36,11 @@ const CHARACTERS = [
     "desc": "좌우로 넓게 디저트를 배치하는 대식가. 이동은 느리고 높이 관리가 중요합니다.",
     "playable": true,
     "start": "nova",
-    "corner": 0,
     "bounce": 0.13,
     "wall": 0.3,
     "restitution": 0.52,
-    "heal": 0
+    "heal": 0,
+    "geometry": "rect"
   },
   {
     "id": "mint",
@@ -57,11 +57,11 @@ const CHARACTERS = [
     "desc": "빠르게 필드를 탐험하는 수집가. 좁은 공간에서 세로로 합체를 노립니다.",
     "playable": true,
     "start": "lightning",
-    "corner": 0,
     "bounce": 0.13,
     "wall": 0.3,
     "restitution": 0.52,
-    "heal": 0
+    "heal": 0,
+    "geometry": "rect"
   },
   {
     "id": "berry",
@@ -74,15 +74,15 @@ const CHARACTERS = [
     "w": 100,
     "h": 100,
     "skill": "🍓 딸기 시럽",
-    "shape": "아래 모서리가 둥근 위장",
-    "desc": "디저트 소화 시 경험치의 12%만큼 체력을 회복합니다. 둥근 바닥 모서리가 디저트를 중앙으로 모읍니다.",
+    "shape": "둥근 주머니형 위장",
+    "desc": "곡면을 따라 디저트가 중앙으로 모입니다. 디저트 소화 시 경험치의 12%만큼 체력을 회복합니다.",
     "playable": true,
     "start": "syrup",
-    "corner": 88,
     "bounce": 0.13,
     "wall": 0.3,
     "restitution": 0.52,
-    "heal": 0.12
+    "heal": 0.12,
+    "geometry": "pouch"
   },
   {
     "id": "choco",
@@ -95,15 +95,15 @@ const CHARACTERS = [
     "w": 85,
     "h": 90,
     "skill": "🍪 회전 쿠키",
-    "shape": "작고 단단한 위장",
-    "desc": "튼튼한 몸 대신 위장이 작습니다. 공간을 신중하게 관리하는 방어형입니다.",
+    "shape": "작고 각진 위장",
+    "desc": "좁고 얕은 위장에 모서리를 깎은 단단한 형태. 반발력이 낮고 체력이 높습니다.",
     "playable": true,
     "start": "orbit",
-    "corner": 0,
     "bounce": 0.08,
     "wall": 0.18,
     "restitution": 0.52,
-    "heal": 0
+    "heal": 0,
+    "geometry": "chamfer"
   },
   {
     "id": "soda",
@@ -116,29 +116,75 @@ const CHARACTERS = [
     "w": 100,
     "h": 100,
     "skill": "🧇 웨하스 부메랑",
-    "shape": "탄력 있는 위장",
-    "desc": "위장 속 디저트의 반발력이 높습니다. 통통 튀는 물리 변수를 활용하세요.",
+    "shape": "위가 넓고 아래가 좁은 위장",
+    "desc": "경사진 곡면 벽과 높은 반발력으로 디저트가 통통 튑니다. 중앙으로 모이는 움직임을 활용하세요.",
     "playable": true,
     "start": "wafer",
-    "corner": 0,
     "bounce": 0.38,
     "wall": 0.65,
     "restitution": 0.68,
-    "heal": 0
+    "heal": 0,
+    "geometry": "funnel"
   }
 ];
 let activeCharacter=CHARACTERS[0];
 function characterDimensions(ch){return {width:Math.round(324*ch.w/100)+16,height:Math.round(452*ch.h/100)+108};}
 function selectCharacter(id){activeCharacter=CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];}
+const wallCache=new Map();
+function stomachGeometry(w,h,ch){
+  const key=ch.id+':'+w+':'+h;
+  if(wallCache.has(key))return wallCache.get(key);
+  const left=8,right=w-8,top=96,floor=h-12,span=right-left,depth=floor-top,cx=w/2;
+  let points;
+  if(ch.geometry==='pouch'){
+    // An open elliptical pouch: the widest part is below the opening.
+    const a=.42,rx=span/2,ry=depth/(1+Math.sin(a)),cy=floor-ry;
+    points=Array.from({length:41},(_,i)=>{const t=Math.PI+a-(Math.PI+2*a)*i/40;return [cx+rx*Math.cos(t),cy+ry*Math.sin(t)];});
+  }else if(ch.geometry==='chamfer'){
+    const cut=26;
+    points=[[left,top],[left,floor-cut],[left+cut,floor],[right-cut,floor],[right,floor-cut],[right,top]];
+  }else if(ch.geometry==='funnel'){
+    // Gradually steeper convex side slopes, with softened lower shoulders.
+    const half=[[left,top],[left+span*.025,top+depth*.25],[left+span*.064,top+depth*.5],[left+span*.12,top+depth*.75],[left+span*.17,floor-34],[left+span*.21,floor-9],[left+span*.25,floor]];
+    points=[...half,...half.slice().reverse().map(([x,y])=>[w-x,y])];
+  }else points=[[left,top],[left,floor],[right,floor],[right,top]];
+  const walls=points.slice(0,-1).map(([x,y],i)=>{const [xx,yy]=points[i+1],dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy);return {x,y,nx:dy/len,ny:-dx/len};});
+  const result={points,walls,top,floor,left,right};wallCache.set(key,result);return result;
+}
 function boundDessert(o,left,right,floor,ch){
-  if(o.x-o.r<left){o.x=left+o.r;if(o.vx<0)o.vx=-o.vx*ch.wall;}
-  if(o.x+o.r>right){o.x=right-o.r;if(o.vx>0)o.vx=-o.vx*ch.wall;}
-  if(o.y+o.r>floor){o.y=floor-o.r;if(o.vy>0)o.vy=o.vy>45?-o.vy*ch.bounce:0;}
-  const R=ch.corner;
-  if(R>o.r&&o.y>floor-R){
-    const cx=o.x<left+R?left+R:o.x>right-R?right-R:null;
-    if(cx!==null){const cy=floor-R,dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy),limit=R-o.r;
-      if(d>limit&&d>0){const nx=dx/d,ny=dy/d;o.x=cx+nx*limit;o.y=cy+ny*limit;const v=o.vx*nx+o.vy*ny;if(v>0){o.vx-=v*(1+ch.bounce)*nx;o.vy-=v*(1+ch.bounce)*ny;}}}
+  const g=stomachGeometry(right+left,floor+12,ch);
+  // A disk lies inside every inward half-plane. Multiple projection passes
+  // resolve contacts at corners; the open top has no ceiling.
+  for(let pass=0;pass<5;pass++){
+    let changed=false;
+    for(const wall of g.walls){
+      const {x,y,nx,ny}=wall,d=(o.x-x)*nx+(o.y-y)*ny,overlap=o.r-d;
+      if(overlap<=1e-5)continue;
+      changed=true;o.x+=nx*overlap;o.y+=ny*overlap;
+      const v=o.vx*nx+o.vy*ny;
+      if(v<0){
+        const bounce=(ch.wall*Math.abs(nx)+ch.bounce*Math.abs(ny))/(Math.abs(nx)+Math.abs(ny));
+        const restitution=Math.abs(ny)>.85&&-v<=45?0:bounce;
+        o.vx-=(1+restitution)*v*nx;o.vy-=(1+restitution)*v*ny;
+      }
+    }
+    if(!changed)break;
   }
 }
-function stomachPath(ctx,w,h,ch){const r=ch.corner, left=8,right=w-8,floor=h-12;ctx.beginPath();ctx.moveTo(left,96);ctx.lineTo(left,floor-r);if(r)ctx.arcTo(left,floor,left+r,floor,r);ctx.lineTo(right-r,floor);if(r)ctx.arcTo(right,floor,right,floor-r,r);ctx.lineTo(right,96);}
+function stomachDropX(aim,r,w,h,ch){
+  const g=stomachGeometry(w,h,ch);let low=g.left+r+1,high=g.right-r-1;
+  for(const y of [49,g.top])for(const wall of g.walls){
+    if(Math.abs(wall.nx)<1e-7)continue;
+    const x=wall.x+(r+1-(y-wall.y)*wall.ny)/wall.nx;
+    if(wall.nx>0)low=Math.max(low,x);else high=Math.min(high,x);
+  }
+  return low<=high?Math.max(low,Math.min(high,aim)):w/2;
+}
+function stomachGuideEnd(x,r,w,h,ch){
+  const g=stomachGeometry(w,h,ch);let end=g.floor-r;
+  for(const wall of g.walls)if(wall.ny< -1e-7)end=Math.min(end,wall.y+(r-(x-wall.x)*wall.nx)/wall.ny);
+  return Math.max(49,end);
+}
+function stomachPath(ctx,w,h,ch){
+  const {points}=stomachGeometry(w,h,ch);ctx.beginPath();ctx.moveTo(...points[0]);for(const pt of points.slice(1))ctx.lineTo(...pt);
+}
