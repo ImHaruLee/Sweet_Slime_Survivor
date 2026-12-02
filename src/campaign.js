@@ -1,10 +1,10 @@
 /* V21–22: timed bosses and late-run relics. */
 const RUN_DURATION=900;
 const BOSS_SCHEDULE=[
- {id:'berryKing',name:'거대 딸기 슬라임',icon:'🍓',at:300,r:38,hp:110,speed:39,damage:16,color:'#e56b99',radius:75,interval:4.5,patternLabel:'8방향 원형 탄막'},
- {id:'chocoLord',name:'초콜릿 골렘',icon:'🍫',at:600,r:42,hp:420,speed:38,damage:24,color:'#986346',radius:95,interval:4.2,relic:true,patternLabel:'조준 부채꼴 탄막'},
- {id:'mintElite',name:'민트 기사',icon:'🌿',at:780,r:32,hp:350,speed:75,damage:23,color:'#4cbf9b',radius:72,interval:3.4,relic:true,patternLabel:'회전 교차 탄막'},
- {id:'cakeQueen',name:'케이크 여왕',icon:'👑',at:900,r:52,hp:800,speed:46,damage:30,color:'#d38adf',radius:115,interval:3.6,final:true,patternLabel:'원형·조준 교대 탄막 / 50% 강화'}
+ {id:'berryKing',name:'거대 딸기 슬라임',icon:'🍓',at:300,r:76,hp:900,speed:44,damage:20,color:'#e56b99',radius:95,interval:3.8,patternLabel:'12방향 원형 탄막'},
+ {id:'chocoLord',name:'초콜릿 골렘',icon:'🍫',at:600,r:84,hp:4000,speed:45,damage:30,color:'#986346',radius:120,interval:3.4,relic:true,patternLabel:'9발 조준 부채꼴 탄막'},
+ {id:'mintElite',name:'민트 기사',icon:'🌿',at:780,r:64,hp:6500,speed:85,damage:34,color:'#4cbf9b',radius:105,interval:3,relic:true,patternLabel:'10방향 회전 교차 탄막'},
+ {id:'cakeQueen',name:'케이크 여왕',icon:'👑',at:900,r:104,hp:15000,speed:54,damage:40,color:'#d38adf',radius:145,interval:3.1,final:true,patternLabel:'18방향·11발 교대 / 50% 이하 24방향·13발 격노'}
 ];
 const RELICS={
  crown:{name:'설탕 왕관',icon:'👑',desc:'합성 스킬 1종마다 모든 공격 피해 +10% (최대 +50%).'},
@@ -22,19 +22,19 @@ const campaign=(()=>{
  function reset(){next=0;boss=null;hazards=[];projectiles=[];volleys=[];relics=[];pending=0;options=[];spent=false;bellKills=0;bellPending=false;finalDefeated=false;defeated=0;renderRelics();}
  function renderRelics(){const el=$('relicSlots');el.innerHTML=Array.from({length:2},(_,i)=>{const k=relics[i],r=RELICS[k];return r?'<span class="relic-slot owned" title="'+r.name+' · '+r.desc+(k==='candle'&&spent?' (사용 완료)':'')+'">'+r.icon+'</span>':'<span class="relic-slot" title="후반 보상">◇</span>';}).join('');$('relicCount').textContent=relics.length+' / 2';}
  function spawnBoss(spec){
-  const x=clamp(p.x+((p.x<WORLD_W/2)?190:-190),spec.r,WORLD_W-spec.r),y=clamp(p.y-100,spec.r,WORLD_H-spec.r);
+  const offset=spec.r+170,x=clamp(p.x+(p.x<WORLD_W/2?offset:-offset),spec.r,WORLD_W-spec.r),y=clamp(p.y+(p.y<WORLD_H/2?100:-100),spec.r,WORLD_H-spec.r);
   boss={...spec,boss:true,tier:0,x,y,max:spec.hp,hp:spec.hp,phase:0,attackTimer:2.3,volleyTimer:1.8,volleyCount:0,slow:0};
   enemies.push(boss);progress.discover('boss',spec.id);say('⚠ '+spec.name+' 등장!');sound.event('level');
  }
  function queueVolley(e){
   const target=Math.atan2(p.y-e.y,p.x-e.x),n=e.volleyCount++,rage=e.final&&e.hp<=e.max*.5;
-  let angles=[],speed=130,r=6;
-  if(e.id==='berryKing'){angles=Array.from({length:8},(_,i)=>i*Math.PI/4+n*.23);speed=115;}
-  else if(e.id==='chocoLord'){angles=Array.from({length:7},(_,i)=>target+(i-3)*.20);speed=175;r=7;}
-  else if(e.id==='mintElite'){angles=Array.from({length:6},(_,i)=>n*.38+i*Math.PI/3);speed=205;r=5;}
-  else if(n%2===0){angles=Array.from({length:rage?16:12},(_,i)=>i*2*Math.PI/(rage?16:12)+n*.19);speed=rage?185:150;r=6;}
-  else{angles=Array.from({length:rage?9:7},(_,i)=>target+(i-(rage?4:3))*.19);speed=rage?225:190;r=6;}
-  volleys.push({boss:e,angles,speed,r,left:.65,damage:e.damage*.55,color:e.id==='mintElite'?'#8ce9f7':e.final?'#ffadf3':'#ffd06f'});
+  let angles=[],speed=145,r=7;
+  if(e.id==='berryKing'){angles=Array.from({length:12},(_,i)=>i*Math.PI/6+n*.23);speed=145;}
+  else if(e.id==='chocoLord'){angles=Array.from({length:9},(_,i)=>target+(i-4)*.19);speed=190;r=8;}
+  else if(e.id==='mintElite'){angles=Array.from({length:10},(_,i)=>n*.38+i*Math.PI/5);speed=225;r=6;}
+  else if(n%2===0){angles=Array.from({length:rage?24:18},(_,i)=>i*2*Math.PI/(rage?24:18)+n*.19);speed=rage?215:175;r=8;}
+  else{angles=Array.from({length:rage?13:11},(_,i)=>target+(i-(rage?6:5))*.17);speed=rage?250:215;r=8;}
+  volleys.push({boss:e,angles,speed,r,left:.75,damage:e.damage*.55,color:e.id==='mintElite'?'#8ce9f7':e.final?'#ffadf3':'#ffd06f'});
  }
  function updateProjectiles(dt){
   for(let i=volleys.length-1;i>=0;i--){const v=volleys[i];v.left-=dt;if(v.left>0)continue;volleys.splice(i,1);if(v.boss!==boss)continue;
@@ -45,9 +45,9 @@ const campaign=(()=>{
  function tick(dt){
   if(!boss&&next<BOSS_SCHEDULE.length&&elapsed>=BOSS_SCHEDULE[next].at){spawnBoss(BOSS_SCHEDULE[next++]);}
   if(boss&&boss.hp>0){
-   if(dist(boss.x-p.x,boss.y-p.y)>650){boss.x=clamp(p.x+(p.x<WORLD_W/2?250:-250),boss.r,WORLD_W-boss.r);boss.y=clamp(p.y-120,boss.r,WORLD_H-boss.r);}
-   boss.volleyTimer-=dt;if(boss.volleyTimer<=0){queueVolley(boss);boss.volleyTimer=boss.final&&boss.hp<=boss.max*.5?2.15:boss.id==='berryKing'?4.2:boss.id==='chocoLord'?3.2:2.65;}boss.attackTimer-=dt;
-   if(boss.attackTimer<=0){boss.attackTimer=boss.interval;hazards.push({x:p.x,y:p.y,r:boss.radius,left:1.15,life:1.15,damage:boss.damage});if(boss.final){for(const dx of [-140,140])hazards.push({x:clamp(p.x+dx,10,WORLD_W-10),y:p.y,r:70,left:1.65,life:1.65,damage:boss.damage*.8});}}
+   if(dist(boss.x-p.x,boss.y-p.y)>650){boss.x=clamp(p.x+(p.x<WORLD_W/2?boss.r+190:-(boss.r+190)),boss.r,WORLD_W-boss.r);boss.y=clamp(p.y+(p.y<WORLD_H/2?120:-120),boss.r,WORLD_H-boss.r);}
+   boss.volleyTimer-=dt;if(boss.volleyTimer<=0){queueVolley(boss);boss.volleyTimer=boss.final&&boss.hp<=boss.max*.5?1.8:boss.id==='berryKing'?3.5:boss.id==='chocoLord'?2.8:2.3;}boss.attackTimer-=dt;
+   if(boss.attackTimer<=0){boss.attackTimer=boss.final&&boss.hp<=boss.max*.5?boss.interval*.8:boss.interval;hazards.push({x:p.x,y:p.y,r:boss.radius,left:1.15,life:1.15,damage:boss.damage});if(boss.final){for(const dx of [-180,180])hazards.push({x:clamp(p.x+dx,10,WORLD_W-10),y:p.y,r:90,left:1.65,life:1.65,damage:boss.damage*.8});}}
   }
   for(let i=hazards.length-1;i>=0;i--){const q=hazards[i];q.left-=dt;if(q.left<=0){if(dist(p.x-q.x,p.y-q.y)<q.r+12)hurt(q.damage);fx.push({x:q.x,y:q.y,r:8,max:q.r,life:.35,total:.35,c:'#ff7e87'});hazards.splice(i,1);}}
   updateProjectiles(dt);if(bellPending){bellPending=false;pulse(135,7,'#ffda76');}
@@ -73,7 +73,7 @@ const campaign=(()=>{
   ctx.strokeStyle='#ffe17d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r+8,0,Math.PI*2);ctx.stroke();
   ctx.fillStyle='#ffdf89';ctx.strokeStyle='#754258';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.66,-r*.82);ctx.lineTo(-r*.85,-r*1.43);ctx.lineTo(-r*.3,-r*1.18);ctx.lineTo(0,-r*1.65);ctx.lineTo(r*.3,-r*1.18);ctx.lineTo(r*.85,-r*1.43);ctx.lineTo(r*.66,-r*.82);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.font='bold '+Math.round(r*.56)+'px system-ui';ctx.textAlign='center';ctx.fillText(e.icon,0,-r*.5);
-  ctx.font='bold 14px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#432638';ctx.fillStyle='#fff2bb';ctx.strokeText(e.name,0,-r*1.85);ctx.fillText(e.name,0,-r*1.85);
+  ctx.font='bold 17px system-ui';ctx.lineWidth=5;ctx.strokeStyle='#432638';ctx.fillStyle='#fff2bb';ctx.strokeText(e.name,0,-r*1.85);ctx.fillText(e.name,0,-r*1.85);
   if(e.final&&e.hp<=e.max*.5){ctx.font='bold 12px system-ui';ctx.strokeText('격노',0,r+24);ctx.fillStyle='#ff81a8';ctx.fillText('격노',0,r+24);}
   ctx.restore();
  }
