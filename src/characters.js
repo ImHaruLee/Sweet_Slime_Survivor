@@ -141,4 +141,4 @@ function boundDessert(o,left,right,floor,ch){
       if(d>limit&&d>0){const nx=dx/d,ny=dy/d;o.x=cx+nx*limit;o.y=cy+ny*limit;const v=o.vx*nx+o.vy*ny;if(v>0){o.vx-=v*(1+ch.bounce)*nx;o.vy-=v*(1+ch.bounce)*ny;}}}
   }
 }
-function stomachPath(ctx,w,h,ch){const r=ch.corner, left=8,right=w-8,floor=h-12;ctx.beginPath();ctx.moveTo(left,96);ctx.lineTo(left,floor-r);if(r)ctx.quadraticCurveTo(left,floor,left+r,floor);ctx.lineTo(right-r,floor);if(r)ctx.quadraticCurveTo(right,floor,right,floor-r);ctx.lineTo(right,96);}
+function stomachPath(ctx,w,h,ch){const r=ch.corner, left=8,right=w-8,floor=h-12;ctx.beginPath();ctx.moveTo(left,96);ctx.lineTo(left,floor-r);if(r)ctx.arcTo(left,floor,left+r,floor,r);ctx.lineTo(right-r,floor);if(r)ctx.arcTo(right,floor,right,floor-r,r);ctx.lineTo(right,96);}
