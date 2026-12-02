@@ -1,7 +1,7 @@
 /* V25.1: field-only triple merge. Stomach merge physics is independent.
    The donut band is one visible diameter thick: outer radius = 3*r.
    A neighbor qualifies when its center is inside the outer radius. */
-const FIELD_MERGE_MIN=3,FIELD_MERGE_MAX=15,FIELD_MAX_TIER=4,FIELD_MERGE_STEP=.25,FIELD_MERGE_LIMIT=120;
+const FIELD_MERGE_MIN=3,FIELD_MERGE_MAX=15,FIELD_MAX_TIER=5,FIELD_MERGE_STEP=.25,FIELD_MERGE_LIMIT=120;
 const fieldMergeDelay=()=>FIELD_MERGE_MIN+Math.random()*(FIELD_MERGE_MAX-FIELD_MERGE_MIN);
 const fieldReady=q=>q.age>=q.mergeDelay;
 const FIELD_RADII=[10,15,21,29,39,50];
