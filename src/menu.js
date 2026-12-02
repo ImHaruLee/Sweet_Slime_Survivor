@@ -61,16 +61,16 @@
   document.addEventListener('keydown',e=>{
     if(!menu.hidden&&(!select.hidden||!get('codexScreen').hidden)&&e.key==='Escape'){e.preventDefault();showMenu('title');}
   });
-  const tabs=[['character','캐릭터'],['dessert','디저트'],['skill','스킬'],['evolution','진화'],['enemy','슬라임'],['boss','보스'],['relic','유물']];
+  const tabs=[['character','캐릭터'],['dessert','디저트'],['skill','스킬'],['evolution','합성'],['enemy','슬라임'],['boss','보스'],['relic','유물']];
   let activeTab='character';
   const enemyNames=['소형 슬라임','중형 슬라임','대형 슬라임','민트 슬라임','초콜릿 슬라임','왕관 슬라임','흑초콜릿 수호자','극지 민트 추격자','왕실 케이크 군집'];
   const dessertIcons=['🍬','🍪','🍩','🧁','🍰','🎂'];
   function entries(tab){
     if(tab==='character')return CHARACTERS.map(c=>({id:c.id,icon:c.emoji,name:c.name,desc:c.shape+' · '+c.skill+' · '+UNLOCKS[c.id].label,seen:progress.unlocked(c.id)}));
     if(tab==='dessert')return names.map((n,i)=>({id:i,icon:dessertIcons[i],name:(i+1)+'단계 · '+n,desc:i?'소화 '+xpValues[i]+' XP'+(i===5?' · 최종 합체 486 XP':''):'합체 전 소화 불가'}));
-    if(tab==='skill')return Object.entries(skills).map(([id,r])=>({id,icon:r.icon,name:r.name,desc:r.desc+' · 최대 Lv.5'}));
-    if(tab==='evolution')return evolutions.map(e=>({id:e.a,icon:skills[e.a].icon,name:e.name,desc:skills[e.a].name+' Lv.3 + '+skills[e.b].name+' Lv.2 · '+e.desc}));
-    if(tab==='enemy')return enemyNames.map((name,id)=>({id,icon:enemyTypes[id].icon||'🟣',name,desc:'기본 HP '+enemyTypes[id].hp+' · '+(id>=6?enemyTypes[id].desc:id===1?'소형 3마리로 분열':id===2?'중형 5마리로 분열':id===5?'대형 2마리로 분열':'일반 적')}));
+    if(tab==='skill')return Object.entries(skills).filter(([id,r])=>!r.fusion).map(([id,r])=>({id,icon:r.icon,name:r.name,desc:r.desc+' · 최대 Lv.5'}));
+    if(tab==='evolution')return fusionRecipes.map(e=>({id:e.id,icon:skills[e.id].icon,name:e.name,desc:skills[e.a].name+' Lv.5 + '+skills[e.b].name+' Lv.5 → 합성 Lv.1 (최대 Lv.5) · '+e.desc}));
+    if(tab==='enemy')return enemyNames.map((name,id)=>({id,icon:enemyTypes[id].icon||'🟣',name,desc:'기본 HP '+enemyTypes[id].hp+' · 드롭 '+names[[0,0,0,0,1,0,1,1,2][id]]+' 1개 · '+(id>=6?enemyTypes[id].desc:id===1?'소형 3마리로 분열':id===2?'중형 5마리로 분열':id===5?'대형 2마리로 분열':'일반 적')}));
     if(tab==='boss')return BOSS_SCHEDULE.map(r=>({id:r.id,icon:r.icon,name:r.name,desc:Math.floor(r.at/60)+'분 이후 등장 · HP '+r.hp+' · '+r.patternLabel+' · '+(r.final?'최종 승리 조건':r.relic?'후반 유물 보상':'중간 보상')}));
     return Object.entries(RELICS).map(([id,r])=>({id,icon:r.icon,name:r.name,desc:r.desc}));
   }
