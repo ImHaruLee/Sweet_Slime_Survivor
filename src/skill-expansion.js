@@ -51,7 +51,7 @@ function extraAttacks(dt) {
       fx.push({x:t.x,y:t.y,r:8,max:34+l*5,life:.4,total:.4,c:'#eab651'});damage(t,(3+l*1.6)*(evo?1.65:1));
       if(evo)p.hp=Math.min(p.maxHp,p.hp+1.5+l*.5);
     }else if(k==='honey'){
-      cool[k]=2.4/haste;fields.push({kind:'syrup',x:p.x,y:p.y,r:(38+l*8+(evo?20:0))*scale,life:3.2+l*.2+(evo?2:0),tick:0,damage:.5+l*.4});
+      cool[k]=2.4/haste;fields.push({source:k,kind:'syrup',x:p.x,y:p.y,r:(38+l*8+(evo?20:0))*scale,life:3.2+l*.2+(evo?2:0),tick:0,damage:.5+l*.4});
     }else if(k==='cherry'){
       cool[k]=2.7/haste;const dir=Math.atan2(target.y-p.y,target.x-p.x);
       const others=targets.filter(e=>e!==target).sort((a,b)=>Math.cos(Math.atan2(a.y-p.y,a.x-p.x)-dir)-Math.cos(Math.atan2(b.y-p.y,b.x-p.x)-dir));
