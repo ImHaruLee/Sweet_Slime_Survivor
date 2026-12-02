@@ -1,28 +1,31 @@
-/* V24.3: field-only triple merge. Stomach merge physics is independent.
+/* V25.1: field-only triple merge. Stomach merge physics is independent.
    The donut band is one visible diameter thick: outer radius = 3*r.
    A neighbor qualifies when its center is inside the outer radius. */
-const FIELD_MERGE_AGE=20,FIELD_MERGE_STEP=.25,FIELD_MERGE_LIMIT=120;
-const fieldRadius=t=>10+2*t,fieldMergeRadius=t=>fieldRadius(t)*3;
+const FIELD_MERGE_MIN=3,FIELD_MERGE_MAX=15,FIELD_MAX_TIER=5,FIELD_MERGE_STEP=.25,FIELD_MERGE_LIMIT=120;
+const fieldMergeDelay=()=>FIELD_MERGE_MIN+Math.random()*(FIELD_MERGE_MAX-FIELD_MERGE_MIN);
+const fieldReady=q=>q.age>=q.mergeDelay;
+const FIELD_RADII=[10,15,21,29,39,50];
+const fieldRadius=t=>FIELD_RADII[t],fieldMergeRadius=t=>fieldRadius(t)*3;
 const fieldMerge=(()=>{
  let wait=FIELD_MERGE_STEP;
  function reset(){wait=FIELD_MERGE_STEP;}
  function resolve(drops,onMerge,limit=FIELD_MERGE_LIMIT){
-  const cell=fieldMergeRadius(5),grid=new Map(),alive=new Set(drops),ready=[];
+  const cell=fieldMergeRadius(FIELD_MAX_TIER),grid=new Map(),alive=new Set(drops),ready=[];
   const key=(t,x,y)=>t+':'+Math.floor(x/cell)+':'+Math.floor(y/cell);
   function insert(q){const k=key(q.t,q.x,q.y);let bucket=grid.get(k);if(!bucket)grid.set(k,bucket=new Set());bucket.add(q);}
   function remove(q){alive.delete(q);grid.get(key(q.t,q.x,q.y))?.delete(q);}
-  for(const q of drops){insert(q);if(q.t<5&&q.age>=FIELD_MERGE_AGE)ready.push(q);}
+  for(const q of drops){insert(q);if(q.t<FIELD_MAX_TIER&&fieldReady(q))ready.push(q);}
   ready.sort((a,b)=>b.age-a.age);let count=0;
   for(let i=0;i<ready.length&&count<limit;i++){
-   const q=ready[i];if(!alive.has(q)||q.t>=5)continue;
+   const q=ready[i];if(!alive.has(q)||q.t>=FIELD_MAX_TIER)continue;
    const reach=fieldMergeRadius(q.t),cx=Math.floor(q.x/cell),cy=Math.floor(q.y/cell),near=[];
    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
     const bucket=grid.get(q.t+':'+(cx+dx)+':'+(cy+dy));if(!bucket)continue;
-    for(const v of bucket){if(v===q||!alive.has(v)||(v.merged&&v.age<FIELD_MERGE_AGE))continue;const d2=(v.x-q.x)**2+(v.y-q.y)**2;if(d2<=reach*reach)near.push({v,d2});}
+    for(const v of bucket){if(v===q||!alive.has(v)||(v.merged&&!fieldReady(v)))continue;const d2=(v.x-q.x)**2+(v.y-q.y)**2;if(d2<=reach*reach)near.push({v,d2});}
    }
    if(near.length<2)continue;near.sort((a,b)=>a.d2-b.d2);
    const a=near[0].v,b=near[1].v,newTier=q.t+1;
-   const next={x:(q.x+a.x+b.x)/3,y:(q.y+a.y+b.y)/3,t:newTier,age:0,merged:true};
+   const next={x:(q.x+a.x+b.x)/3,y:(q.y+a.y+b.y)/3,t:newTier,age:0,merged:true,mergeDelay:fieldMergeDelay()};
    remove(q);remove(a);remove(b);alive.add(next);insert(next);count++;
    if(onMerge)onMerge(next);
   }
