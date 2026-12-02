@@ -24,7 +24,7 @@ const extraEvolutions = [
   {a:'cherry',b:'bomb',name:'체리 폭죽',desc:'추가 대상에게 광역 폭발.'}
 ];
 function extraAttacks(dt) {
-  const haste=1+lv('haste')*.15, scale=1+lv('radius')*.07;
+  const haste=(1+lv('haste')*.15)*campaign.haste(), scale=1+lv('radius')*.07;
   for(const k of ['macaron','cane','sprinkle','marsh','mintwind','pudding','honey','cherry']){
     const l=lv(k); if(!l)continue;
     cool[k]=(cool[k]||0)-dt;if(cool[k]>0)continue;
