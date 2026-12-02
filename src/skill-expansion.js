@@ -49,7 +49,7 @@ function extraAttacks(dt) {
     }else if(k==='pudding'){
       cool[k]=2.8/haste;const t=targets.reduce((a,b)=>a.hp>=b.hp?a:b);
       fx.push({x:t.x,y:t.y,r:8,max:34+l*5,life:.4,total:.4,c:'#eab651'});damage(t,(3+l*1.6)*(evo?1.65:1));
-      if(evo)p.hp=Math.min(100,p.hp+1.5+l*.5);
+      if(evo)p.hp=Math.min(p.maxHp,p.hp+1.5+l*.5);
     }else if(k==='honey'){
       cool[k]=2.4/haste;fields.push({kind:'syrup',x:p.x,y:p.y,r:(38+l*8+(evo?20:0))*scale,life:3.2+l*.2+(evo?2:0),tick:0,damage:.5+l*.4});
     }else if(k==='cherry'){
@@ -58,5 +58,5 @@ function extraAttacks(dt) {
       for(const e of [target,...others.slice(0,evo?3:1)])area(e.x,e.y,35+l*6+(evo?12:0),1.3+l*.65,'#ef6085');
     }
   }
-  if(lv('regen'))p.hp=Math.min(100,p.hp+dt*lv('regen')*.35);
+  if(lv('regen'))p.hp=Math.min(p.maxHp,p.hp+dt*lv('regen')*.35);
 }
