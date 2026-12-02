@@ -7,7 +7,7 @@ const BOSS_SCHEDULE=[
  {id:'cakeQueen',name:'케이크 여왕',icon:'👑',at:900,r:52,hp:800,speed:46,damage:30,color:'#d38adf',radius:115,interval:3.6,final:true,patternLabel:'원형·조준 교대 탄막 / 50% 강화'}
 ];
 const RELICS={
- crown:{name:'설탕 왕관',icon:'👑',desc:'진화 스킬 1종마다 모든 공격 피해 +10% (최대 +50%).'},
+ crown:{name:'설탕 왕관',icon:'👑',desc:'합성 스킬 1종마다 모든 공격 피해 +10% (최대 +50%).'},
  feather:{name:'천사의 깃털',icon:'🪶',desc:'피해를 받을 때 20% 확률로 회피.'},
  crystal:{name:'마력 결정',icon:'💎',desc:'공격 스킬 재사용 대기시간 20% 감소.'},
  candle:{name:'불멸의 촛불',icon:'🕯️',desc:'한 번 치명상을 막고 최대 체력의 30% 회복.'},
@@ -66,7 +66,7 @@ const campaign=(()=>{
  function renderOffer(){const root=$('choices');root.innerHTML='';options.forEach((k,i)=>{const r=RELICS[k],btn=document.createElement('button');btn.className='choice-card evolution';btn.style.setProperty('--order',i);btn.innerHTML='<div class="choice-row"><div class="choice-rarity">유물 <span class="choice-key">'+(i+1)+'</span></div><div class="choice-icon">'+r.icon+'</div><div class="choice-meta"><strong>'+r.name+'</strong><small>'+r.desc+'</small></div></div>';btn.onclick=()=>choose(i);root.append(btn);});}
  function choose(i){if(state!=='relic'||!pending||relics.length>=2||!options[i])return;const k=options[i];if(relics.includes(k))return;relics.push(k);pending--;options=[];progress.discover('relic',k);renderRelics();sound.event('evolve');setState('run');checkLevel();sync();}
  function hurt(n){if(p.inv>0||p.hp<=0)return;if(hasRelic('feather')&&Math.random()<.2){p.inv=.35;say('회피!');return;}p.hp-=n*(1-lv('shield')*.08);p.inv=.7;juice.playerHit();sound.event('hurt');if(p.hp<=0&&hasRelic('candle')&&!spent){spent=true;p.hp=p.maxHp*.3;p.inv=2;renderRelics();say('불멸의 촛불!');}}
- function damageFactor(){return (hasRelic('crown')?1+Math.min(5,evolved.size)*.1:1)*(hasRelic('moon')&&p.hp/p.maxHp<=.3?1.5:1)*(hasRelic('rainbow')?1+Math.min(15,Object.keys(build).length)*.02:1);}
+ function damageFactor(){return (hasRelic('crown')?1+Math.min(5,evolved.size)*.1:1)*(hasRelic('moon')&&p.hp/p.maxHp<=.3?1.5:1)*(hasRelic('rainbow')?1+Math.min(15,Object.keys(build).filter(k=>!skills[k]?.fusion).length)*.02:1);}
  function renderWorld(ctx){for(const q of hazards){ctx.save();ctx.fillStyle='#ed58684d';ctx.strokeStyle='#b72f4d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(q.x,q.y,q.r*Math.max(0,1-q.left/q.life),0,Math.PI*2);ctx.stroke();ctx.restore();}if(boss){ctx.save();ctx.strokeStyle='#ffe17d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(boss.x,boss.y,boss.r+5,0,Math.PI*2);ctx.stroke();ctx.restore();}}
  function drawBoss(ctx,e){
   ctx.save();ctx.translate(e.x,e.y);const r=e.r;
