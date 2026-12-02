@@ -18,13 +18,13 @@ const fieldMerge=(()=>{
    const reach=fieldMergeRadius(q.t),cx=Math.floor(q.x/cell),cy=Math.floor(q.y/cell),near=[];
    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
     const bucket=grid.get(q.t+':'+(cx+dx)+':'+(cy+dy));if(!bucket)continue;
-    for(const v of bucket){if(v===q||!alive.has(v))continue;const d2=(v.x-q.x)**2+(v.y-q.y)**2;if(d2<=reach*reach)near.push({v,d2});}
+    for(const v of bucket){if(v===q||!alive.has(v)||(v.merged&&v.age<FIELD_MERGE_AGE))continue;const d2=(v.x-q.x)**2+(v.y-q.y)**2;if(d2<=reach*reach)near.push({v,d2});}
    }
    if(near.length<2)continue;near.sort((a,b)=>a.d2-b.d2);
    const a=near[0].v,b=near[1].v,newTier=q.t+1;
-   const next={x:(q.x+a.x+b.x)/3,y:(q.y+a.y+b.y)/3,t:newTier,age:FIELD_MERGE_AGE};
+   const next={x:(q.x+a.x+b.x)/3,y:(q.y+a.y+b.y)/3,t:newTier,age:0,merged:true};
    remove(q);remove(a);remove(b);alive.add(next);insert(next);count++;
-   if(newTier<5)ready.push(next);if(onMerge)onMerge(next);
+   if(onMerge)onMerge(next);
   }
   return {drops:[...alive],count};
  }
