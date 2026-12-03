@@ -67,7 +67,7 @@
   const dessertIcons=['🍬','🍪','🍩','🧁','🍰','🎂'];
   function entries(tab){
     if(tab==='character')return CHARACTERS.map(c=>({id:c.id,icon:c.emoji,name:c.name,desc:c.shape+' · '+c.skill+' · '+UNLOCKS[c.id].label,seen:progress.unlocked(c.id)}));
-    if(tab==='dessert')return names.map((n,i)=>({id:i,icon:dessertIcons[i],name:(i+1)+'단계 · '+n,desc:i?'소화 '+xpValues[i]+' XP'+(i===5?' · 최종 합체 486 XP':''):'합체 전 소화 불가'}));
+    if(tab==='dessert')return names.map((n,i)=>({id:i,icon:dessertIcons[i],name:(i+1)+'단계 · '+n,desc:i===5?'위장 홀케이크 2개 합체 시 자동 소화 · 486 XP':'합체 재료 · 직접 소화 불가'}));
     if(tab==='skill')return Object.entries(skills).filter(([id,r])=>!r.fusion).map(([id,r])=>({id,icon:r.icon,name:r.name,desc:r.desc+' · 최대 Lv.5'}));
     if(tab==='evolution')return fusionRecipes.map(e=>({id:e.id,icon:skills[e.id].icon,name:e.name,desc:skills[e.a].name+' Lv.5 + '+skills[e.b].name+' Lv.5 → 합성 Lv.1 (최대 Lv.5) · '+e.desc}));
     if(tab==='enemy')return enemyNames.map((name,id)=>({id,icon:enemyTypes[id].icon||'🟣',name,desc:'기본 HP '+enemyTypes[id].hp+' · '+([1,2,5,8].includes(id)?'분열 시 드롭 없음':'드롭 '+names[[0,0,0,0,1,0,1,1,2][id]]+' 1개')+' · '+(id>=6?enemyTypes[id].desc:id===1?'소형 3마리로 분열':id===2?'중형 5마리로 분열':id===5?'대형 3마리로 분열':'일반 적')}));

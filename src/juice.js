@@ -27,8 +27,7 @@ const juice=(()=>{
     eat(){eatUntil=clock()+.24;burst(particles,p.x,p.y,'#ffe2a5',7,55);},
     drop(x,y){burst(stomachParticles,x,y,'#f8c0e1',4,38);},
     merge(x,y,t,chain){burst(stomachParticles,x,y,colors[Math.min(t,colors.length-1)],Math.min(24,10+chain*3),105);if(chain>1)flash('merge','combo-flash');},
-    digest(x,y,t){eatUntil=clock()+.34;burst(stomachParticles,x,y,'#ffe4a3',18,115);flight(x,y,xpValues[t]);flash('xpTrack','xp-flash');},
-    finalMerge(x,y){flight(x,y,xpValues[xpValues.length-1]*2);flash('xpTrack','xp-flash');},
+    finalMerge(x,y){eatUntil=clock()+.34;burst(stomachParticles,x,y,'#ffe4a3',18,115);flight(x,y,FINAL_DIGEST_XP);flash('xpTrack','xp-flash');},
     level(){flash('xpTrack','xp-flash');burst(particles,p.x,p.y,'#ffe19b',25,140);},
     evolve(){flash('battle','evolution-flash');burst(particles,p.x,p.y,'#ffd16b',36,180);},
     world(ctx,dt){drawList(ctx,particles,dt);},stomach(ctx,dt){drawList(ctx,stomachParticles,dt);}
