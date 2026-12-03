@@ -3,7 +3,7 @@ const UNLOCKS={
  milky:{label:'기본 제공',test:s=>true},
  pudding:{label:'5단계 디저트 합체',test:s=>s.maxTier>=4},
  mint:{label:'한 판 설탕 부스러기 200개 수집',test:s=>s.bestSugar>=200},
- berry:{label:'첫 스테이지 클리어',test:s=>s.wins>=1},
+ berry:{label:'케이크 여왕 첫 격파 (15분 클리어)',test:s=>s.wins>=1},
  choco:{label:'누적 적 1,000마리 처치',test:s=>s.kills>=1000},
  soda:{label:'한 판 연쇄 합체 4회',test:s=>s.bestChain>=4}
 };
