@@ -12,7 +12,7 @@
     const {width,height}=characterDimensions(ch),g=stomachGeometry(width,height,ch);
     const path=g.points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
     const a=g.points[0],b=g.points[g.points.length-1];
-    return '<svg viewBox="0 0 445 575" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate('+((445-width)/2)+' '+(560-height+12)+')"><path d="'+path+'" fill="#f4d6e6" stroke="'+ch.color+'" stroke-width="9" stroke-linejoin="round"/><path d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'" stroke="#c36c89" stroke-width="6" stroke-dasharray="14 10"/><circle cx="'+(width/2)+'" cy="'+(g.floor-33)+'" r="26" fill="#c9986e"/><circle cx="'+(width/2)+'" cy="'+(g.floor-77)+'" r="16" fill="#e7a6c1"/></g></svg>';
+    return '<svg viewBox="0 0 445 680" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate('+((445-width)/2)+' 12)"><path d="'+path+'" fill="#f4d6e6" stroke="'+ch.color+'" stroke-width="9" stroke-linejoin="round"/><path d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'" stroke="#c36c89" stroke-width="6" stroke-dasharray="14 10"/><circle cx="'+(width/2)+'" cy="'+(g.floor-33)+'" r="26" fill="#c9986e"/><circle cx="'+(width/2)+'" cy="'+(g.floor-77)+'" r="16" fill="#e7a6c1"/></g></svg>';
   }
   const roster=get('v15Roster');
   function renderRoster(){roster.innerHTML='';characters.forEach(ch=>{
@@ -31,8 +31,8 @@
     get('v15Desc').textContent=ch.desc;
     get('v15Hp').textContent=ch.hp;
     get('v15Speed').textContent=ch.speed+'%';
-    get('v15Width').textContent=ch.w+'%';
-    get('v15Height').textContent=ch.h+'%';
+    
+    
     get('v15StomachArt').innerHTML=stomach(ch);
     get('v15StomachName').textContent=ch.shape;
     get('v15Skill').textContent='시작 스킬 · '+ch.skill;
