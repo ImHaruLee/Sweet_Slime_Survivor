@@ -54,7 +54,7 @@
     reset();setState('run');get('battle').focus({preventScroll:true});
   });
   get('v15Return').addEventListener('click',()=>{
-    if(['run','paused','level','relic'].includes(state)&&!window.confirm('현재 플레이를 종료하고 타이틀로 돌아갈까요?'))return;
+    const go=()=>{progress.finish(false);setState('ready');keys.clear();touch=null;showMenu('title');};if(['run','paused','level','relic'].includes(state)){if(typeof askConfirm==='function')askConfirm('현재 플레이를 종료하고 타이틀로 돌아갈까요? 지금까지의 기록은 저장됩니다.',go);else if(window.confirm('현재 플레이를 종료하고 타이틀로 돌아갈까요?'))go();return;}
     progress.finish(false);setState('ready');keys.clear();touch=null;
     showMenu('title');
   });
