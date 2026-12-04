@@ -19,13 +19,13 @@
     const b=document.createElement('button');
     b.type='button';b.className='v15-character';b.dataset.character=ch.id;
     b.setAttribute('aria-pressed','false');
-    b.dataset.locked=String(!progress.unlocked(ch.id));b.innerHTML=portrait(ch)+'<b>'+ch.name+'</b><small>'+(progress.unlocked(ch.id)?'플레이 가능':'🔒 '+UNLOCKS[ch.id].label)+'</small>';
+    b.style.setProperty('--c',ch.color);b.dataset.locked=String(!progress.unlocked(ch.id));b.innerHTML='<span class="card-art">'+portrait(ch)+'</span><b>'+ch.name+'</b><small>'+(progress.unlocked(ch.id)?'플레이 가능':'🔒 '+UNLOCKS[ch.id].label)+'</small>';
     b.addEventListener('click',()=>showProfile(ch));roster.appendChild(b);
   });}
   function showProfile(ch) {
     selected=ch;
     roster.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.character===ch.id)));
-    get('v15Portrait').innerHTML=portrait(ch);
+    get('v15Portrait').innerHTML=portrait(ch);get('v15Portrait').style.setProperty('--c',ch.color);
     get('v15CharacterName').textContent=ch.name;
     get('v15CharacterType').textContent=ch.type+(progress.unlocked(ch.id)?' · 플레이 가능':' · 잠김');
     get('v15Desc').textContent=ch.desc;
@@ -38,7 +38,7 @@
     get('v15Skill').textContent='시작 스킬 · '+ch.skill;
     get('v15PreviewNote').textContent=progress.unlocked(ch.id)?'위장 특성과 기본 능력치는 한 판 동안 고정됩니다.':'해금 조건: '+UNLOCKS[ch.id].label;
     get('v15Play').disabled=!progress.unlocked(ch.id);
-    get('v15Play').textContent=progress.unlocked(ch.id)?'모험 시작 →':'잠김';
+    get('v15Play').textContent=progress.unlocked(ch.id)?'모험 시작!':'🔒 잠김';
   }
   function showMenu(screen) {
     game.hidden=true;menu.hidden=false;
