@@ -155,12 +155,14 @@ function boundDessert(o,left,right,floor,ch){
   const g=stomachGeometry(right+left,floor+12,ch);
   // A disk lies inside every inward half-plane. Multiple projection passes
   // resolve contacts at corners; the open top has no ceiling.
+  // Returns true when a floor or sloped wall holds the disk up (lands it).
+  let supported=false;
   for(let pass=0;pass<5;pass++){
     let changed=false;
     for(const wall of g.walls){
       const {x,y,nx,ny}=wall,d=(o.x-x)*nx+(o.y-y)*ny,overlap=o.r-d;
       if(overlap<=1e-5)continue;
-      changed=true;o.x+=nx*overlap;o.y+=ny*overlap;
+      changed=true;o.x+=nx*overlap;o.y+=ny*overlap;if(ny<-.2)supported=true;
       const v=o.vx*nx+o.vy*ny;
       if(v<0){
         const bounce=(ch.wall*Math.abs(nx)+ch.bounce*Math.abs(ny))/(Math.abs(nx)+Math.abs(ny));
@@ -170,6 +172,7 @@ function boundDessert(o,left,right,floor,ch){
     }
     if(!changed)break;
   }
+  return supported;
 }
 function stomachDropX(aim,r,w,h,ch){
   const g=stomachGeometry(w,h,ch);let low=g.left+r+1,high=g.right-r-1;
