@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh asset cache-busters in index.html and build the single-file page.
 
-    python3 tools/build-standalone.py play-v25.4.html
+    python3 tools/build-standalone.py play-v25.5.html
 
 1. Every `assets/*.css?v=` and `src/*.js?v=` link in index.html gets the first
    12 hex digits of the file's SHA-256 (index.html is rewritten in place).

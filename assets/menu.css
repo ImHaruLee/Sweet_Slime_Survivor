@@ -19,20 +19,15 @@
 #sssStage .title-copy{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,2cqh,26px);min-width:0}
 #sssStage #v15Title .logo{align-items:flex-start;text-align:left;font-size:clamp(56px,6.4cqw,128px);margin:4px 0 2px}
 #sssStage #v15Title .logo .logo-b{margin-left:.35em}
-#sssStage .v15-title-grid p{position:relative;margin:0;max-width:34ch;padding:14px 22px;border-radius:22px;background:#fffffff0;box-shadow:0 0 0 2.5px var(--ring),0 5px 0 2px var(--ring-d);font-size:clamp(16px,1.25cqw,23px);line-height:1.6;color:var(--ink)}
-#sssStage .title-buttons{display:flex;flex-wrap:wrap;gap:18px 22px;margin-top:6px}
-#sssStage .title-buttons .pill{font-size:clamp(22px,1.75cqw,32px);padding:.5em 1.5em .55em}
+#sssStage .v15-title-grid p{position:relative;margin:0;width:clamp(340px,40cqw,100%);max-width:100%;padding:14px 22px;border-radius:22px;background:#fffffff0;box-shadow:0 0 0 2.5px var(--ring),0 5px 0 2px var(--ring-d);font-size:clamp(16px,1.25cqw,23px);line-height:1.6;color:var(--ink)}
+#sssStage .title-buttons{display:flex;flex-wrap:wrap;gap:18px 18px;margin-top:clamp(22px,2.6cqh,36px)}
+#sssStage .title-buttons .pill{font-size:clamp(22px,1.75cqw,32px);padding:.5em 1.05em .55em}
 #sssStage .title-art{position:relative;display:grid;place-items:center;min-height:0;height:100%}
-#sssStage .title-art .burst{position:absolute;width:min(100%,62cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fffdf5 0 38%,transparent 39%),repeating-conic-gradient(#ffffffb0 0 10deg,#ffffff30 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 55%,transparent 71%);mask:radial-gradient(circle,#000 55%,transparent 71%);animation:sss-spin 60s linear infinite}
+#sssStage .title-art .burst{position:absolute;width:min(100%,62cqh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fffdf5 0 38%,transparent 39%),repeating-conic-gradient(#ffffffb0 0 10deg,#ffffff30 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 55%,transparent 71%);mask:radial-gradient(circle,#000 55%,transparent 71%);animation:sss-burst-spin 60s linear infinite}
+/* Own keyframes: ui.css sss-spin also translates by -50% (for the centered level-up burst), which made this one drift. */
+@keyframes sss-burst-spin{to{transform:rotate(360deg)}}
 #sssStage .v15-art{position:relative;width:100%;height:auto;max-height:clamp(260px,52cqh,700px);filter:drop-shadow(0 12px 16px #8a536b33);animation:sss-float 3.2s ease-in-out infinite}
 @keyframes sss-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-#sssStage .v15-loop{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6cqw,28px);margin:0 0 6px}
-#sssStage .v15-step{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:14px 18px;border:4px solid #fff;border-radius:22px;background:#fffdfb;box-shadow:0 0 0 2.5px var(--ring),0 6px 0 2px var(--ring-d)}
-#sssStage .v15-step i{--c1:#ff9ec6;--c2:#f0609c;grid-row:1/3;display:grid;place-items:center;width:clamp(40px,3.2cqw,56px);aspect-ratio:1;border-radius:50%;background:linear-gradient(var(--c1),var(--c2));color:#fff;font-style:normal;font-size:clamp(22px,1.8cqw,32px);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c2)}
-#sssStage .v15-step:nth-child(2) i{--c1:#93e8c3;--c2:#3cb886}
-#sssStage .v15-step:nth-child(3) i{--c1:#ffd979;--c2:#f5a623}
-#sssStage .v15-step b{display:block;margin:0;font-size:clamp(18px,1.4cqw,26px);font-weight:400;color:var(--ink)}
-#sssStage .v15-step span{display:block;font-size:clamp(13.5px,.98cqw,18px);line-height:1.5;color:var(--ink-soft)}
 
 /* ---------- slime select ---------- */
 #sssStage #v15Select{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -99,7 +94,6 @@
 #sssStage #resetRecord{flex:none;align-self:flex-start;margin:0}
 
 /* ---------- short landscape windows ---------- */
-#sssStage.sss-compact .v15-loop{display:none}
 #sssStage.sss-compact #v15Title .logo{font-size:clamp(46px,11cqh,80px)}
 #sssStage.sss-compact .v15-title-grid p{font-size:15px;padding:10px 16px}
 #sssStage.sss-compact .title-buttons .pill{font-size:21px}
@@ -118,18 +112,20 @@
 
 /* ---------- square / tall windows: stacked ---------- */
 @container sss (max-aspect-ratio: 6/5){
-  #sssStage .v15-title-grid{grid-template-columns:1fr;justify-items:center;text-align:center}
-  #sssStage .title-art{order:-1;height:clamp(240px,30cqh,620px);width:100%}
+  /* Column flex: the picture takes only the height the text, buttons and steps leave over, so nothing overlaps on short windows. */
+  #sssStage .v15-title-grid{display:flex;flex-direction:column;align-items:center;flex:1 1 auto;text-align:center}
+  #sssStage .v15-title-grid>div:not(.title-art){flex:none;display:flex;flex-direction:column;align-items:center;width:100%}
+  #sssStage .title-art{order:-1;flex:1 1 0;min-height:clamp(110px,12cqh,240px);max-height:clamp(240px,30cqh,620px);height:auto;width:100%}
+  #sssStage .title-art .burst{width:auto;height:min(150%,100cqw)}
   #sssStage .v15-art{height:100%;width:auto;max-width:90%;max-height:none}
   #sssStage .title-copy{align-items:center}
-  #sssStage #v15Title .logo{align-items:center;text-align:center;font-size:clamp(60px,9.5cqw,140px)}
+  /* Sizes follow the width but are capped by the height, so near-square windows don't get a logo too tall to leave room for the buttons. */
+  #sssStage #v15Title .logo{align-items:center;text-align:center;font-size:clamp(56px,min(9.5cqw,7.5cqh),140px)}
   #sssStage #v15Title .logo .logo-b{margin-left:0}
-  #sssStage .v15-title-grid p{font-size:clamp(18px,2.1cqw,30px);text-align:center}
+  /* Description box: centered, width grows and shrinks with the window. */
+  #sssStage .v15-title-grid p{width:clamp(300px,72cqw,920px);max-width:none;margin-inline:auto;font-size:clamp(18px,min(2.1cqw,2.2cqh),30px);text-align:center}
   #sssStage .title-buttons{justify-content:center}
-  #sssStage .title-buttons .pill{font-size:clamp(24px,2.8cqw,40px)}
-  #sssStage .v15-loop{grid-template-columns:1fr}
-  #sssStage .v15-step b{font-size:clamp(20px,2.2cqw,30px)}
-  #sssStage .v15-step span{font-size:clamp(15px,1.7cqw,24px)}
+  #sssStage .title-buttons .pill{font-size:clamp(24px,min(2.8cqw,3cqh),40px)}
 }
 @container sss (max-aspect-ratio: 1/1){
   #sssStage .v15-select-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)}

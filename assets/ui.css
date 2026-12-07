@@ -265,7 +265,12 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 #sssStage.sss-compact .sss-menu-btn .ico{width:22px;height:22px}
 #sssStage.sss-compact .stat-head{height:20px;font-size:12px}
 #sssStage.sss-compact .stat-val b{font-size:20px}
-#sssStage.sss-compact .sss-battle .head{display:none}
+/* No room for the head row: the "디저트 왕국" ribbon and the stage name float over the battle view's top-left (the minimap sits top-right). */
+#sssStage.sss-compact .sss-battle{position:relative}
+#sssStage.sss-compact .sss-battle .head{position:absolute;z-index:4;top:16px;left:18px;max-width:calc(100% - 210px);display:flex;align-items:center;gap:10px;padding:0;background:none;pointer-events:none}
+#sssStage.sss-compact .sss-battle .head .ribbon{flex:none;font-size:14px;padding:3px 12px 4px;box-shadow:0 0 0 2.5px #fff,0 3px 0 2.5px var(--ring-d)}
+#sssStage.sss-compact .sss-battle .head .head-hint{display:none}
+#sssStage.sss-compact .sss-battle .stage-label{flex:0 1 auto;min-width:0;padding:3px 14px 4px;border-radius:999px;background:#fffdfbe6;box-shadow:0 0 0 2px var(--ring),0 3px 0 1px var(--ring-d);font-size:14px!important}
 #sssStage.sss-compact .sss-battle .arena{margin:8px}
 #sssStage.sss-compact .sss-stomach .head{padding:6px 10px 2px}
 #sssStage.sss-compact .sss-stomach .legend{display:none}
@@ -323,3 +328,23 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
   #sssStage .choice-card .choice-icon{grid-area:icon;width:64px;height:64px;font-size:34px;margin:6px 0 6px 6px}
   #sssStage .choice-card .choice-meta{grid-area:meta;align-items:flex-start;text-align:left;margin-top:6px}
 }
+
+/* ---------- skill / relic info card (tap or click a sidebar chip) ---------- */
+#sssStage .skill-chip[data-skill],#sssStage .relic-slot.owned{cursor:pointer;transition:transform .12s}
+#sssStage .skill-chip[data-skill]:hover,#sssStage .relic-slot.owned:hover{transform:translateY(-2px)}
+#sssStage .skill-chip[data-skill]:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+#sssStage .skill-chip.is-open,#sssStage .relic-slot.is-open{transform:translateY(-2px);box-shadow:0 0 0 3px var(--rose),0 3px 0 2px var(--rose-d),0 0 12px #f0609c66}
+#sssStage .skill-pop{position:absolute;z-index:25;width:340px;max-width:calc(100% - 20px);padding:14px 16px;border:4px solid #fff;border-radius:20px;background:#fffdfb;box-shadow:0 0 0 2.5px var(--ring),0 6px 0 2px var(--ring-d),0 18px 30px -12px #7b2f5f80;color:var(--ink);pointer-events:auto;animation:sss-pop .2s ease-out both}
+#sssStage .skill-pop[hidden]{display:none}
+#sssStage .skill-pop-head{display:flex;align-items:center;gap:12px;min-width:0}
+#sssStage .skill-pop-icon{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:linear-gradient(#fff,#ffeef5);box-shadow:0 0 0 2px var(--ring);font-size:28px;line-height:1}
+#sssStage .skill-pop-head b{display:block;font-weight:400;font-size:21px;line-height:1.25;color:var(--rose-d)}
+#sssStage .skill-pop-head small{display:block;margin-top:2px;font-size:14px;color:var(--ink-soft)}
+#sssStage .skill-pop p{margin:10px 0 0;font-size:16.5px;line-height:1.5;word-break:keep-all}
+#sssStage .skill-pop .skill-pop-note{margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--pink-l);font-size:14px;line-height:1.45;color:var(--ink-soft)}
+#sssStage.sss-portrait-screen .skill-pop{width:480px;padding:18px 20px}
+#sssStage.sss-portrait-screen .skill-pop-icon{width:66px;height:66px;font-size:38px}
+#sssStage.sss-portrait-screen .skill-pop-head b{font-size:28px}
+#sssStage.sss-portrait-screen .skill-pop-head small{font-size:19px}
+#sssStage.sss-portrait-screen .skill-pop p{font-size:23px}
+#sssStage.sss-portrait-screen .skill-pop .skill-pop-note{font-size:19px}

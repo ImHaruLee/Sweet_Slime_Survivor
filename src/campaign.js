@@ -26,6 +26,10 @@ const campaign=(()=>{
   boss={...spec,boss:true,tier:0,x,y,max:spec.hp,hp:spec.hp,phase:0,attackTimer:2.3,volleyTimer:1.8,volleyCount:0,slow:0};
   enemies.push(boss);progress.discover('boss',spec.id);say('⚠ '+spec.name+' 등장!');sound.event('level');
  }
+ /* Is the boss (crown and name included) inside the camera view plus margin m? */
+ function bossVisible(e,m){return e.x+e.r+m>camera.x&&e.x-e.r-m<camera.x+W&&e.y+e.r*1.9+m>camera.y&&e.y-e.r-m<camera.y+H;}
+ /* Bring a boss the player outran back to just outside the view, on the side with more room, so it walks back in. */
+ function leash(e){const gap=e.r+40;e.x=clamp(p.x<WORLD_W/2?camera.x+W+gap:camera.x-gap,e.r,WORLD_W-e.r);e.y=clamp(p.y+(p.y<WORLD_H/2?80:-80),e.r,WORLD_H-e.r);}
  function queueVolley(e){
   const target=Math.atan2(p.y-e.y,p.x-e.x),n=e.volleyCount++,rage=e.final&&e.hp<=e.max*.5;
   let angles=[],speed=145,r=7;
@@ -45,7 +49,7 @@ const campaign=(()=>{
  function tick(dt){
   if(!boss&&next<BOSS_SCHEDULE.length&&elapsed>=BOSS_SCHEDULE[next].at){spawnBoss(BOSS_SCHEDULE[next++]);}
   if(boss&&boss.hp>0){
-   if(dist(boss.x-p.x,boss.y-p.y)>650){boss.x=clamp(p.x+(p.x<WORLD_W/2?boss.r+190:-(boss.r+190)),boss.r,WORLD_W-boss.r);boss.y=clamp(p.y+(p.y<WORLD_H/2?120:-120),boss.r,WORLD_H-boss.r);}
+   if(dist(boss.x-p.x,boss.y-p.y)>650&&!bossVisible(boss,60))leash(boss);
    boss.volleyTimer-=dt;if(boss.volleyTimer<=0){queueVolley(boss);boss.volleyTimer=boss.final&&boss.hp<=boss.max*.5?1.8:boss.id==='berryKing'?3.5:boss.id==='chocoLord'?2.8:2.3;}boss.attackTimer-=dt;
    if(boss.attackTimer<=0){boss.attackTimer=boss.final&&boss.hp<=boss.max*.5?boss.interval*.8:boss.interval;hazards.push({x:p.x,y:p.y,r:boss.radius,left:1.15,life:1.15,damage:boss.damage});if(boss.final){for(const dx of [-180,180])hazards.push({x:clamp(p.x+dx,10,WORLD_W-10),y:p.y,r:90,left:1.65,life:1.65,damage:boss.damage*.8});}}
   }
