@@ -58,14 +58,14 @@
     },
     {
       title: '소화하고 레벨업',
-      text: t => '홀케이크 두 개를 합치면 자동으로 소화되어 경험치 +486! 반짝이는 설탕 부스러기 5개를 주워도 경험치 1이 올라요. 경험치 바가 가득 차면 카드 3장 중 하나를 골라 스킬을 얻거나 강화해요' + (t ? '.' : '(1 / 2 / 3 키).'),
+      text: t => '홀케이크 두 개를 합치면 자동으로 소화되어 경험치 +486! 반짝이는 설탕 부스러기도 하나 주울 때마다 경험치 0.2가 올라요. 경험치 바가 가득 차면 카드 3장 중 하나를 골라 스킬을 얻거나 강화해요' + (t ? '.' : '(1 / 2 / 3 키).'),
       art: () => svg('<rect width="320" height="220" fill="#fff4f8"/>' + emoji(56, 54, 34, '🎂') + label(90, 54, '+', 24, '#c83f7c') + emoji(124, 54, 34, '🎂') + label(208, 54, '+486 XP', 26, '#f0609c') +
         '<rect x="20" y="96" width="280" height="22" rx="11" fill="#fff" stroke="#f2c4d8" stroke-width="3"/><rect x="23" y="99" width="212" height="16" rx="8" fill="#ff9cc4"/>' + label(160, 108, 'EXP', 12, '#fff') +
         [0, 1, 2].map(i => `<rect x="${44 + i * 82}" y="134" width="66" height="74" rx="14" fill="#fff" stroke="${['#ff9cc4', '#7cc6ff', '#b393ff'][i]}" stroke-width="4"/>` + emoji(77 + i * 82, 166, 26, ['🍬', '⚡', '🍪'][i]) + label(77 + i * 82, 196, String(i + 1), 13, '#8a5f7e')).join(''))
     },
     {
       title: '이것만 조심하세요',
-      text: () => '위장이 위쪽 점선까지 차면 더 삼킬 수 없고, 점선에 오래 걸친 디저트는 밖으로 튕겨 나가요. 5·10·13분에는 보스가, 15분에는 케이크 여왕이 나타나요. 보물상자를 열면 디저트를 한꺼번에 얻을 수 있어요.',
+      text: () => '위장이 위쪽 점선까지 차면 더 삼킬 수 없고, 점선에 오래 걸친 디저트는 밖으로 튕겨 나가요. 5·10·13분에는 보스가, 15분에는 케이크 여왕이 나타나요. 위장이 막히면 위장 아래 "전부 뱉기"로 한 번에 비울 수 있어요(경험치는 없어요). 보물상자를 열면 디저트를 한꺼번에 얻어요.',
       art: () => svg('<rect width="320" height="220" fill="#fff4f8"/>' + pocket(24, 40, 120, 166) + '<path d="M28 66H140" stroke="#ff6b6b" stroke-width="3" stroke-dasharray="6 5"/>' +
         emoji(56, 184, 30, '🍰') + emoji(108, 184, 30, '🧁') + emoji(60, 140, 30, '🍩') + emoji(108, 134, 30, '🍰') + emoji(84, 90, 30, '🍩') + pill(46, 14, 76, 28, '#ff6b6b') + label(84, 28, 'FULL', 15, '#fff') +
         emoji(232, 70, 54, '👑') + ['5분', '10분', '13분', '15분'].map((m, i) => pill(170 + (i % 2) * 70, 116 + Math.floor(i / 2) * 40, 62, 30, i === 3 ? '#ffd24d' : '#fff', '#f2c4d8') + label(201 + (i % 2) * 70, 131 + Math.floor(i / 2) * 40, m, 14)).join(''))
@@ -140,9 +140,9 @@
       target: () => panel('.sss-stomach'), event: 'merge', enter() { ensureQueue(3); }, tick() { ensureQueue(2); return false; } },
     { title: '폭식 (연속 삼키기)', text: t => (t ? '위장 칸을 0.7초 넘게 꾹 누르고 있어 보세요.' : '위장 칸에서 마우스 버튼을 0.7초 넘게 꾹 누르고 있어 보세요.') + ' 0.2초마다 연속으로 삼켜요.',
       target: () => panel('.sss-stomach'), event: 'hold', enter() { ensureQueue(6); }, tick() { ensureQueue(3); return false; } },
-    { title: '레벨업', text: () => '반짝이는 설탕 부스러기 5개를 주우면 경험치 1이 올라요. 주변 부스러기를 모아 경험치 바를 채우고, 레벨업 카드 하나를 골라 보세요!',
+    { title: '레벨업', text: () => '반짝이는 설탕 부스러기는 하나 주울 때마다 경험치 0.2가 올라요. 주변 부스러기를 모아 경험치 바를 채우고, 레벨업 카드 하나를 골라 보세요!',
       target: () => panel('.xp-gauge'),
-      enter(s) { s.level = level; const n = Math.min(60, Math.max(10, (need() - xp) * 5 - sugar + 6)); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 110; addDust(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } },
+      enter(s) { s.level = level; const n = Math.min(60, Math.max(10, Math.ceil((need() - xp) * 5) + 6)); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 110; addDust(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } },
       tick(s) { return level > s.level; } },
     { title: '준비 완료!', text: () => '홀케이크 두 개를 합치면 자동으로 소화되어 경험치 +486! 위장이 위쪽 점선을 넘지 않게 조심하고, 5분마다 나오는 보스를 이겨 15분 동안 살아남으세요.',
       target: () => null, info: true }
