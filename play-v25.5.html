@@ -344,7 +344,11 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 #sssStage .hp-track i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff7a9c 0%,#ffae6b 25%,#ffe26b 50%,#8fe0a8 75%,#69c3ff 100%) 0 0/100cqw 100%;transition:width .2s}
 #sssStage .hp-track b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:400;font-size:14px;color:#fff;font-variant-numeric:tabular-nums;--o:#8a4a6c;text-shadow:0 1.3px 0 var(--o),1.3px 0 0 var(--o),-1.3px 0 0 var(--o),0 -1.3px 0 var(--o),1px 1px 0 var(--o),-1px -1px 0 var(--o)}
 #sssStage .sss-side-title{margin:2px 0 -2px}
-#sssStage .sss-side .build{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,52px);grid-auto-rows:52px;gap:9px;align-content:start;justify-content:center;padding:4px 2px;overflow:hidden}
+/* Owned skills scroll when they don't fit, with a thin pink slider (padding keeps the level badges from being clipped). */
+#sssStage .sss-side .build{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,52px);grid-auto-rows:52px;gap:9px;align-content:start;justify-content:center;padding:6px 8px 10px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--pink) var(--pink-l)}
+#sssStage .sss-side .build::-webkit-scrollbar{width:8px;height:8px}
+#sssStage .sss-side .build::-webkit-scrollbar-track{background:var(--pink-l);border-radius:999px}
+#sssStage .sss-side .build::-webkit-scrollbar-thumb{background:var(--pink);border-radius:999px}
 #sssStage .skill-chip{width:52px;height:52px;border-radius:15px;background:linear-gradient(#fff,#ffeef5);border:3px solid #fff;box-shadow:0 0 0 2px var(--ring),0 3px 0 2px var(--ring-d)}
 #sssStage .skill-chip.evolved{background:linear-gradient(#fff6d6,#ffe08f);box-shadow:0 0 0 2px var(--gold),0 3px 0 2px var(--gold-d),0 0 10px #ffc13f88}
 #sssStage .skill-icon{font-size:25px}
@@ -478,7 +482,9 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
   #sssStage #portrait,#sssStage.sss-compact #portrait{width:100%;height:100%;aspect-ratio:auto}
   #sssStage .hp-gauge{grid-area:hp}
   #sssStage .sss-side-title,#sssStage.sss-compact .sss-side-title{grid-area:title;display:block}
-  #sssStage .sss-side .build{grid-area:build;justify-content:start}
+  /* info bar is one short row: skills line up and slide sideways */
+  #sssStage .sss-side .build,#sssStage.sss-compact .sss-side .build{grid-area:build;justify-content:start;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:max-content;grid-auto-rows:max-content;grid-auto-columns:max-content;align-content:start;overflow-x:auto;overflow-y:hidden;padding:4px 10px 10px}
+  #sssStage .sss-side .skill-chip{width:46px;height:46px}
   #sssStage .sss-side .relic-bar{grid-area:relic;flex-direction:column;align-items:center;justify-content:center;flex-wrap:nowrap}
   #sssStage .relic-bar small{margin:0}
 }
@@ -493,7 +499,7 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
   #sssStage .sss-stomach #message{font-size:13px;margin:4px 8px 10px;padding:6px 10px}
   #sssStage .overlay.level-overlay{position:fixed;inset:0;z-index:15;padding:24px 18px}
   #sssStage .sss-side .relic-bar{flex-direction:row;flex-wrap:wrap}
-  #sssStage .sss-side .build{grid-template-columns:repeat(auto-fill,48px);grid-auto-rows:48px;justify-content:start}
+  #sssStage .sss-side .build,#sssStage.sss-compact .sss-side .build{grid-auto-flow:row;grid-template-rows:none;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,48px);grid-auto-rows:48px;justify-content:start;overflow-x:hidden;overflow-y:auto;padding:6px 8px 10px}
   #sssStage .skill-chip{width:48px;height:48px}
   #sssStage .stat-head{font-size:13px}
   #sssStage .stat-val b{font-size:21px}
@@ -510,8 +516,137 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 #sssStage .skill-chip[data-skill]:hover,#sssStage .relic-slot.owned:hover{transform:translateY(-2px)}
 #sssStage .skill-chip[data-skill]:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
 #sssStage .skill-chip.is-open,#sssStage .relic-slot.is-open{transform:translateY(-2px);box-shadow:0 0 0 3px var(--rose),0 3px 0 2px var(--rose-d),0 0 12px #f0609c66}
-#sssStage .skill-pop{position:absolute;z-index:25;width:340px;max-width:calc(100% - 20px);padding:14px 16px;border:4px solid #fff;border-radius:20px;background:#fffdfb;box-shadow:0 0 0 2.5px var(--ring),0 6px 0 2px var(--ring-d),0 18px 30px -12px #7b2f5f80;color:var(--ink);pointer-events:auto;animation:sss-pop .2s ease-out both}
+#sssStage .skill-pop{position:absolute;z-index:25;width:340px;max-width:calc(100% - 20px);padding:14px 16px;border:4px solid #fff;border-radius:20px;background:#fffdfb;box-shadow:0 0 0 2.5px var(--ring),0 6px 0 2px var(--ring-d),0 18px 30px -12px #7b2f5f80;color:var(--ink);pointer-events:auto}
 #sssStage .skill-pop[hidden]{display:none}
+/* pops out of the tapped icon: blooms from the icon and rises into place (built from a Unity/DOTween setup: position parent + scale child).
+   skill-info.js sets transform-origin (the card edge facing the icon, over its center) and --pop-rise (that edge sitting on the icon center).
+   rise: --pop-rise -> 0 over .4s, curve keys (t, value, tangent) (0,0,4.4) (.452,1.088,0) (.801,.969,0) (.941,1.003,0) (1,1,0).
+   scale: 0.1 -> 0.2 over .5s, curve keys (0,0,0) (.064,.612,10.83) (.175,1.2,0) (.399,.771,0) (.632,1.046,0) (.774,.974,0) (.875,1.002,0) (.94,1,0) (1,1,0)
+     -> relative to full size 50% -> 110% -> 89% -> 102% -> 99% -> 100% (starts at 50% so the text spends less time blurred).
+   Both tracks are baked into ONE transform animation (sampled every 10ms, cubic Hermite between keys): with a single transform animation
+   the browser rasterizes the card at its largest animated scale, so the text stays sharper while it moves than with separate translate/scale.
+   first open (card was hidden): both tracks start on the tap, no fade.  switching skills: .06s scale delay plus a .04s fade. */
+#sssStage .skill-pop.show{animation:skill-pop-switch .56s linear both,skill-pop-fade .04s linear both}
+#sssStage .skill-pop.show.fresh{animation:skill-pop-open .5s linear both}
+/* the box pops first; its content (icon, name, text) fades in once the box is about full size, so the blurry scaling text is barely seen.
+   first open: from .16s (after the first big swing), switching skills: from .22s (same point after the .06s scale delay). Clear .2s later. */
+#sssStage .skill-pop.show>*{animation:skill-pop-content .2s cubic-bezier(.3,0,.3,1) .22s both}
+#sssStage .skill-pop.show.fresh>*{animation-delay:.16s}
+@keyframes skill-pop-content{from{opacity:0}to{opacity:1}}
+@keyframes skill-pop-fade{from{opacity:0}to{opacity:1}}
+@keyframes skill-pop-open{
+  0%{transform:translateY(calc(var(--pop-rise) * 1.0000)) scale(0.5000)}
+  2%{transform:translateY(calc(var(--pop-rise) * 0.8922)) scale(0.5477)}
+  4%{transform:translateY(calc(var(--pop-rise) * 0.7890)) scale(0.6583)}
+  6%{transform:translateY(calc(var(--pop-rise) * 0.6905)) scale(0.7833)}
+  8%{transform:translateY(calc(var(--pop-rise) * 0.5970)) scale(0.8858)}
+  10%{transform:translateY(calc(var(--pop-rise) * 0.5086)) scale(0.9675)}
+  12%{transform:translateY(calc(var(--pop-rise) * 0.4255)) scale(1.0293)}
+  14%{transform:translateY(calc(var(--pop-rise) * 0.3479)) scale(1.0716)}
+  16%{transform:translateY(calc(var(--pop-rise) * 0.2760)) scale(1.0948)}
+  18%{transform:translateY(calc(var(--pop-rise) * 0.2100)) scale(1.0997)}
+  20%{transform:translateY(calc(var(--pop-rise) * 0.1500)) scale(1.0926)}
+  22%{transform:translateY(calc(var(--pop-rise) * 0.0964)) scale(1.0775)}
+  24%{transform:translateY(calc(var(--pop-rise) * 0.0491)) scale(1.0563)}
+  26%{transform:translateY(calc(var(--pop-rise) * 0.0085)) scale(1.0308)}
+  28%{transform:translateY(calc(var(--pop-rise) * -0.0252)) scale(1.0029)}
+  30%{transform:translateY(calc(var(--pop-rise) * -0.0520)) scale(0.9743)}
+  32%{transform:translateY(calc(var(--pop-rise) * -0.0715)) scale(0.9469)}
+  34%{transform:translateY(calc(var(--pop-rise) * -0.0837)) scale(0.9225)}
+  36%{transform:translateY(calc(var(--pop-rise) * -0.0883)) scale(0.9029)}
+  38%{transform:translateY(calc(var(--pop-rise) * -0.0869)) scale(0.8900)}
+  40%{transform:translateY(calc(var(--pop-rise) * -0.0822)) scale(0.8857)}
+  42%{transform:translateY(calc(var(--pop-rise) * -0.0749)) scale(0.8888)}
+  44%{transform:translateY(calc(var(--pop-rise) * -0.0654)) scale(0.8969)}
+  46%{transform:translateY(calc(var(--pop-rise) * -0.0543)) scale(0.9089)}
+  48%{transform:translateY(calc(var(--pop-rise) * -0.0422)) scale(0.9239)}
+  50%{transform:translateY(calc(var(--pop-rise) * -0.0294)) scale(0.9406)}
+  52%{transform:translateY(calc(var(--pop-rise) * -0.0166)) scale(0.9582)}
+  54%{transform:translateY(calc(var(--pop-rise) * -0.0043)) scale(0.9755)}
+  56%{transform:translateY(calc(var(--pop-rise) * 0.0070)) scale(0.9916)}
+  58%{transform:translateY(calc(var(--pop-rise) * 0.0167)) scale(1.0053)}
+  60%{transform:translateY(calc(var(--pop-rise) * 0.0244)) scale(1.0157)}
+  62%{transform:translateY(calc(var(--pop-rise) * 0.0294)) scale(1.0217)}
+  64%{transform:translateY(calc(var(--pop-rise) * 0.0313)) scale(1.0224)}
+  66%{transform:translateY(calc(var(--pop-rise) * 0.0287)) scale(1.0191)}
+  68%{transform:translateY(calc(var(--pop-rise) * 0.0218)) scale(1.0132)}
+  70%{transform:translateY(calc(var(--pop-rise) * 0.0129)) scale(1.0059)}
+  72%{transform:translateY(calc(var(--pop-rise) * 0.0043)) scale(0.9985)}
+  74%{transform:translateY(calc(var(--pop-rise) * -0.0016)) scale(0.9920)}
+  76%{transform:translateY(calc(var(--pop-rise) * -0.0027)) scale(0.9878)}
+  78%{transform:translateY(calc(var(--pop-rise) * -0.0011)) scale(0.9870)}
+  80%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9892)}
+  82%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9931)}
+  84%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9972)}
+  86%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0003)}
+  88%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0012)}
+  90%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0008)}
+  92%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0003)}
+  94%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+  96%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+  98%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+  100%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+}
+@keyframes skill-pop-switch{
+  0%{transform:translateY(calc(var(--pop-rise) * 1.0000)) scale(0.5000)}
+  1.786%{transform:translateY(calc(var(--pop-rise) * 0.8922)) scale(0.5000)}
+  3.571%{transform:translateY(calc(var(--pop-rise) * 0.7890)) scale(0.5000)}
+  5.357%{transform:translateY(calc(var(--pop-rise) * 0.6905)) scale(0.5000)}
+  7.143%{transform:translateY(calc(var(--pop-rise) * 0.5970)) scale(0.5000)}
+  8.929%{transform:translateY(calc(var(--pop-rise) * 0.5086)) scale(0.5000)}
+  10.71%{transform:translateY(calc(var(--pop-rise) * 0.4255)) scale(0.5000)}
+  12.5%{transform:translateY(calc(var(--pop-rise) * 0.3479)) scale(0.5477)}
+  14.29%{transform:translateY(calc(var(--pop-rise) * 0.2760)) scale(0.6583)}
+  16.07%{transform:translateY(calc(var(--pop-rise) * 0.2100)) scale(0.7833)}
+  17.86%{transform:translateY(calc(var(--pop-rise) * 0.1500)) scale(0.8858)}
+  19.64%{transform:translateY(calc(var(--pop-rise) * 0.0964)) scale(0.9675)}
+  21.43%{transform:translateY(calc(var(--pop-rise) * 0.0491)) scale(1.0293)}
+  23.21%{transform:translateY(calc(var(--pop-rise) * 0.0085)) scale(1.0716)}
+  25%{transform:translateY(calc(var(--pop-rise) * -0.0252)) scale(1.0948)}
+  26.79%{transform:translateY(calc(var(--pop-rise) * -0.0520)) scale(1.0997)}
+  28.57%{transform:translateY(calc(var(--pop-rise) * -0.0715)) scale(1.0926)}
+  30.36%{transform:translateY(calc(var(--pop-rise) * -0.0837)) scale(1.0775)}
+  32.14%{transform:translateY(calc(var(--pop-rise) * -0.0883)) scale(1.0563)}
+  33.93%{transform:translateY(calc(var(--pop-rise) * -0.0869)) scale(1.0308)}
+  35.71%{transform:translateY(calc(var(--pop-rise) * -0.0822)) scale(1.0029)}
+  37.5%{transform:translateY(calc(var(--pop-rise) * -0.0749)) scale(0.9743)}
+  39.29%{transform:translateY(calc(var(--pop-rise) * -0.0654)) scale(0.9469)}
+  41.07%{transform:translateY(calc(var(--pop-rise) * -0.0543)) scale(0.9225)}
+  42.86%{transform:translateY(calc(var(--pop-rise) * -0.0422)) scale(0.9029)}
+  44.64%{transform:translateY(calc(var(--pop-rise) * -0.0294)) scale(0.8900)}
+  46.43%{transform:translateY(calc(var(--pop-rise) * -0.0166)) scale(0.8857)}
+  48.21%{transform:translateY(calc(var(--pop-rise) * -0.0043)) scale(0.8888)}
+  50%{transform:translateY(calc(var(--pop-rise) * 0.0070)) scale(0.8969)}
+  51.79%{transform:translateY(calc(var(--pop-rise) * 0.0167)) scale(0.9089)}
+  53.57%{transform:translateY(calc(var(--pop-rise) * 0.0244)) scale(0.9239)}
+  55.36%{transform:translateY(calc(var(--pop-rise) * 0.0294)) scale(0.9406)}
+  57.14%{transform:translateY(calc(var(--pop-rise) * 0.0313)) scale(0.9582)}
+  58.93%{transform:translateY(calc(var(--pop-rise) * 0.0287)) scale(0.9755)}
+  60.71%{transform:translateY(calc(var(--pop-rise) * 0.0218)) scale(0.9916)}
+  62.5%{transform:translateY(calc(var(--pop-rise) * 0.0129)) scale(1.0053)}
+  64.29%{transform:translateY(calc(var(--pop-rise) * 0.0043)) scale(1.0157)}
+  66.07%{transform:translateY(calc(var(--pop-rise) * -0.0016)) scale(1.0217)}
+  67.86%{transform:translateY(calc(var(--pop-rise) * -0.0027)) scale(1.0224)}
+  69.64%{transform:translateY(calc(var(--pop-rise) * -0.0011)) scale(1.0191)}
+  71.43%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0132)}
+  73.21%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0059)}
+  75%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9985)}
+  76.79%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9920)}
+  78.57%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9878)}
+  80.36%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9870)}
+  82.14%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9892)}
+  83.93%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9931)}
+  85.71%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(0.9972)}
+  87.5%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0003)}
+  89.29%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0012)}
+  91.07%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0008)}
+  92.86%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0003)}
+  94.64%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+  96.43%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+  98.21%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+  100%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
+}
+@media(prefers-reduced-motion:reduce){#sssStage .skill-pop.show,#sssStage .skill-pop.show.fresh,#sssStage .skill-pop.show>*{animation:none}}
 #sssStage .skill-pop-head{display:flex;align-items:center;gap:12px;min-width:0}
 #sssStage .skill-pop-icon{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:linear-gradient(#fff,#ffeef5);box-shadow:0 0 0 2px var(--ring);font-size:28px;line-height:1}
 #sssStage .skill-pop-head b{display:block;font-weight:400;font-size:21px;line-height:1.25;color:var(--rose-d)}
@@ -524,6 +659,9 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 #sssStage.sss-portrait-screen .skill-pop-head small{font-size:19px}
 #sssStage.sss-portrait-screen .skill-pop p{font-size:23px}
 #sssStage.sss-portrait-screen .skill-pop .skill-pop-note{font-size:19px}
+#sssStage .sss-side .build{-webkit-user-select:none;user-select:none}
+#sssStage .sss-side .build.dragging,#sssStage .sss-side .build.dragging *{cursor:grabbing!important}
+#sssStage .sss-side .build.dragging .skill-chip{transform:none!important}
 
 </style><style>
 /* V25.5: How to play dialog and in-game tutorial bubble (sizes are 1600x900 stage units). */
@@ -1462,13 +1600,23 @@ function frame(now){let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if
     if (!html) return;
     if (anchor) anchor.classList.remove('is-open');
     anchor = el; el.classList.add('is-open');
+    const fresh = pop.hidden; /* opening from nothing (not switching skills): skip the fade and scale delay, see .fresh in ui.css */
     pop.innerHTML = html; pop.hidden = false;
+    pop.classList.toggle('fresh', fresh);
     /* Position in stage units (the stage is CSS-scaled): above the chip, or below when there is no room. */
     const sr = stage.getBoundingClientRect(), k = sr.width / stage.offsetWidth || 1, r = el.getBoundingClientRect();
     const cx = (r.left + r.width / 2 - sr.left) / k, top = (r.top - sr.top) / k, bottom = (r.bottom - sr.top) / k;
     const w = pop.offsetWidth, h = pop.offsetHeight, gap = 14;
-    pop.style.left = Math.max(10, Math.min(stage.offsetWidth - w - 10, cx - w / 2)) + 'px';
-    pop.style.top = (top - h - gap >= 10 ? top - h - gap : Math.min(stage.offsetHeight - h - 10, bottom + gap)) + 'px';
+    const left = Math.max(10, Math.min(stage.offsetWidth - w - 10, cx - w / 2)), above = top - h - gap >= 10;
+    const cardTop = above ? top - h - gap : Math.min(stage.offsetHeight - h - 10, bottom + gap);
+    pop.style.left = left + 'px';
+    pop.style.top = cardTop + 'px';
+    /* grow from the card edge facing the icon (bottom when above it, top when below), right over the icon's center,
+       and start with that edge at the icon's center so the card blooms out of the icon and rises into place */
+    const ox = Math.max(0, Math.min(w, cx - left)), chipMid = (top + bottom) / 2;
+    pop.style.transformOrigin = ox + 'px ' + (above ? '100%' : '0%');
+    pop.style.setProperty('--pop-rise', (chipMid - (above ? cardTop + h : cardTop)) + 'px');
+    pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
   }
   const chipOf = t => t.closest && t.closest('#build .skill-chip[data-skill], #relicSlots .relic-slot.owned');
   document.addEventListener('click', e => {
@@ -1485,6 +1633,45 @@ function frame(now){let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if
   const watch = new MutationObserver(() => { if (anchor && !anchor.isConnected) close(); });
   for (const id of ['build', 'relicSlots']) if (get(id)) watch.observe(get(id), { childList: true });
   addEventListener('resize', close);
+
+  /* Drag anywhere on the skill area to slide it; a short press without moving still opens the card.
+     Touch uses the browser's own panning (a pan cancels the click); mouse and pen are handled here. */
+  const build = get('build');
+  if (build) {
+    const DRAG_START = 6;
+    let drag = null, swallowClick = false;
+    const stageScale = () => stage.getBoundingClientRect().width / stage.offsetWidth || 1;
+    const endDrag = e => {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      if (drag.moved) { swallowClick = true; setTimeout(() => { swallowClick = false; }, 0); }
+      try { if (build.hasPointerCapture(drag.id)) build.releasePointerCapture(drag.id); } catch {}
+      build.classList.remove('dragging'); drag = null;
+    };
+    build.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: build.scrollLeft, top: build.scrollTop, moved: false };
+    });
+    build.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) < DRAG_START) return;
+        drag.moved = true; build.setPointerCapture(e.pointerId); build.classList.add('dragging'); close();
+      }
+      const k = stageScale(); build.scrollLeft = drag.left - dx / k; build.scrollTop = drag.top - dy / k;
+    });
+    build.addEventListener('pointerup', endDrag);
+    build.addEventListener('pointercancel', endDrag);
+    build.addEventListener('lostpointercapture', endDrag);
+    /* a drag must not also count as a tap on the chip it started on */
+    build.addEventListener('click', e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    /* mouse wheel slides the one-row bar sideways */
+    build.addEventListener('wheel', e => {
+      if (build.scrollWidth <= build.clientWidth || build.scrollHeight > build.clientHeight || !e.deltaY) return;
+      build.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+    build.addEventListener('scroll', close, { passive: true }); /* the card would no longer point at its chip */
+  }
 })();
 
 </script><script>
