@@ -4,7 +4,7 @@
      jiggle (pudding)  a donut-or-bigger merge makes the jelly stomach wobble and shakes the desserts around it
      syrup  (berry)    landed desserts are drawn slowly toward the middle, over a pink syrup pool
      fizz   (soda)     every 3-4 s a bubble burst kicks a few low desserts upward (never near the danger line), with rising bubbles
-   slick (mint) is a numbers-only trait; solid (choco) transmits equal per-dessert weight down the stack.
+   slick (mint) has its own sliding motion; solid (choco) uses rigid, equal-mass rolling desserts.
    Every stomach also animates its desserts differently (squash spring, roll, stretch): see ANIM below. */
 (() => {
   'use strict';
@@ -28,21 +28,21 @@
        jiggle    big, slow, wobbly squash that spreads through the pile (and the merge shake wobbles them too)
        slick     light squash; desserts roll with their sliding speed and stretch sideways while sliding
        syrup     slow, sticky squash, desserts sag and press into each other
-       solid     heavy downward impacts and sustained compression of supporting desserts
+       solid     rigid rolling, no squash or wobble
        fizz      springy, bouncy squash that ripples through neighbours, a stretch when a bubble kicks them up, faint fizz */
   const ANIM = {
     standard: { k: 380, c: 15, hit: .16, press: .5, couple: .08 },
     jiggle: { k: 160, c: 4.5, hit: .3, press: .9, couple: .35 },
     slick: { k: 420, c: 18, hit: .12, press: .3, couple: .05, roll: true, stretch: true },
     syrup: { k: 110, c: 17, hit: .22, press: .8, couple: .2, sag: .05 },
-    solid: { k: 520, c: 34, hit: .09, press: .30, couple: 0, load: .085 },
+    solid: { k: 900, c: 45, hit: 0, press: 0, couple: 0, rigid: true, roll: true },
     fizz: { k: 300, c: 6, hit: .3, press: .75, couple: .4, idle: .018 }
   };
   const anim = () => ANIM[activeCharacter.trait] || ANIM.standard;
   const kick = (o, amount) => { o._sqv = (o._sqv || 0) + amount * Math.sqrt(anim().k); };
   /* gather contacts: o._c = {press: how hard it is squeezed, n: neighbours touching it} */
   function contacts(orbs, a, ch) {
-    for (const o of orbs) o._c = { press: 0, n: [], supports: a.load ? [] : null, weight: 1 };
+    for (const o of orbs) o._c = { press: 0, n: [] };
     const add = (o, ux, uy, w) => { o._c.press += w; };
     for (let i = 0; i < orbs.length; i++) for (let j = i + 1; j < orbs.length; j++) {
       const u = orbs[i], v = orbs[j], hit = dessertContact(u,v,1.5);
@@ -50,24 +50,9 @@
       const {nx,ny,depth}=hit, overlap=(depth+1.5)/Math.min(u.r,v.r);
       /* the lower one carries the upper one's weight */
       const wu = Math.min(1, overlap * 2) * (ny > .3 ? .6 : ny < -.3 ? 1.4 : 1), wv = Math.min(1, overlap * 2) * (ny > .3 ? 1.4 : ny < -.3 ? .6 : 1);
-      // Choco uses equal weight for every dessert, independently of nominal tier/radius.
-      add(u, nx, ny, wu * (a.load ? 1 : v.r / u.r)); add(v, -nx, -ny, wv * (a.load ? 1 : u.r / v.r)); u._c.n.push(v); v._c.n.push(u);
-      if(a.load && Math.abs(ny)>.28){
-        const upper=ny>0?u:v,lower=ny>0?v:u;
-        if(upper.y<lower.y && lower.landed)upper._c.supports.push({o:lower,w:Math.abs(ny)});
-      }
+      add(u, nx, ny, wu * v.r / u.r); add(v, -nx, -ny, wv * u.r / v.r); u._c.n.push(v); v._c.n.push(u);
       const rel = (u.vx - v.vx) * nx + (u.vy - v.vy) * ny; /* closing speed along the contact line */
-      if (rel > 70) {
-        const s = a.hit * Math.min(1, (rel - 40) / 480);
-        if(a.load&&Math.abs(ny)>.28){const upper=ny>0?u:v,lower=ny>0?v:u;kick(upper,s*.45);kick(lower,s*1.35);}
-        else{kick(u,s*.8);kick(v,s*.8);}
-      }
-    }
-    // Transmit each supported dessert's unit weight through its contacts, top to bottom.
-    // Divide between supports, so one dessert does not count twice at a corner.
-    if(a.load)for(const o of [...orbs].sort((u,v)=>u.y-v.y)){
-      const supports=o._c.supports,total=supports.reduce((sum,q)=>sum+q.w,0);
-      if(total>0)for(const q of supports)q.o._c.weight+=o._c.weight*q.w/total;
+      if (rel > 70) { const s = a.hit * Math.min(1, (rel - 40) / 480); kick(u, s * .8); kick(v, s * .8); }
     }
     const walls = stomachGeometry(MW, MH, ch).walls;
     for (const o of orbs) for (const w of walls) { const d = (o.x - w.x) * w.nx + (o.y - w.y) * w.ny; const reach=dessertSupport(o,w.nx,w.ny); if (d < reach + 1.5) add(o, -w.nx, -w.ny, Math.min(1, (reach + 1.5 - d) / 3) * (w.ny < -.5 ? 1.3 : .7)); }
@@ -77,10 +62,7 @@
     const pv = o._pvy ?? 0;
     if (pv > 110 && o.vy < pv * .45) kick(o, a.hit * Math.min(1, (pv - Math.max(0, o.vy)) / 520)); /* landed hard */
     o._pvy = o.vy;
-    // Smooth contact load so temporary gaps during ellipse relaxation do not flicker.
-    if(a.load){const target=Math.max(0,(c.weight||1)-1);o._solidLoad=(o._solidLoad||0)+(target-(o._solidLoad||0))*(1-Math.exp(-14*dt));}
-    const compression=a.load?Math.min(.24,(o._solidLoad||0)*a.load):0;
-    const rest = Math.min(a.load?.30:.16, Math.min(.16, c.press * .045 * a.press)+compression) + (a.sag && o.landed ? a.sag : 0) + (a.idle ? a.idle * Math.sin(now * 5.5 + o.id * 1.7) : 0);
+    const rest = Math.min(.16, c.press * .045 * a.press) + (a.sag && o.landed ? a.sag : 0) + (a.idle ? a.idle * Math.sin(now * 5.5 + o.id * 1.7) : 0);
     /* wobble spreads into touching neighbours */
     let pull = 0; if (a.couple) for (const v of c.n) pull += ((v._sq || 0) - (o._sq || 0));
     o._sqv = (o._sqv || 0) + (-a.k * ((o._sq || 0) - rest) + a.couple * a.k * pull - a.c * (o._sqv || 0)) * dt;
@@ -126,6 +108,8 @@
       }
       for (let i = sparks.length - 1; i >= 0; i--) if ((sparks[i].age += dt) > sparks[i].life) sparks.splice(i, 1);
       const a = anim(), now = performance.now() / 1000;
+      // Rigid desserts cannot accumulate squash, even in a dense stack. Skip the soft contact pass.
+      if(a.rigid){for(const o of orbs){o._sq=0;o._sqv=0;o._rot=((o._rot||0)+o.vx*dt/o.r)%(Math.PI*2);refreshDessertShape(o,ch);}return;}
       contacts(orbs, a, ch);
       for (const o of orbs) { animate(o, dt, a, now); refreshDessertShape(o,ch); }
     },
