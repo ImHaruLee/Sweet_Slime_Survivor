@@ -32,6 +32,8 @@ const campaign=(()=>{
  function land(b){b.enter=0;b.lift=0;b.speed=b.baseSpeed;pulseClass($('battle'),'boss-shake',520);sound.event('kill');
   fx.push({x:b.x,y:b.y,r:b.r,max:b.r+200,life:.55,total:.55,c:'#fff0c4'},{x:b.x,y:b.y,r:b.r*.6,max:b.r+120,life:.4,total:.4,c:b.color});
   for(const e of enemies){if(e===b||e.boss)continue;const dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy)||1;if(d<b.r+220){const push=110*(1-d/(b.r+220))+30;e.x=clamp(e.x+dx/d*push,e.r,WORLD_W-e.r);e.y=clamp(e.y+dy/d*push,e.r,WORLD_H-e.r);}}}
+ /* whole cakes for the n-th boss defeated (1-based): 5, 8, 12, 17, 23 ... */
+ function cakeReward(n){let c=5;for(let k=1;k<n;k++)c+=k+2;return c;}
  function timeScale(real){if(cheerT>0)cheerT-=real;if(slowT>0){slowT-=real;return .3;}return 1;}
 
  function renderRelics(){const el=$('relicSlots');el.innerHTML=Array.from({length:2},(_,i)=>{const k=relics[i],r=RELICS[k];return r?'<span class="relic-slot owned" title="'+r.name+' · '+r.desc+(k==='candle'&&spent?' (사용 완료)':'')+'">'+r.icon+'</span>':'<span class="relic-slot" title="후반 보상">◇</span>';}).join('');$('relicCount').textContent=relics.length+' / 2';}
@@ -80,11 +82,13 @@ const campaign=(()=>{
   for(let i=0;i<3;i++)fx.push({x:e.x,y:e.y,r:e.r*(.4+i*.3),max:e.r+140+i*90,life:.5+i*.2,total:.5+i*.2,c:i===1?'#fff6d8':e.color});
   if(e.final){finalDefeated=true;banner('win','FINAL BOSS',e.icon+' '+e.name+' 격파!','달콤한 왕국을 지켜냈어요!',2400);return true;}
   p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.18);xp+=8+defeated*5;
-  /* reward: whole cakes (a pair digests for the big XP bonus), plus cupcakes from the second boss on, popped out around the boss */
-  const loot=[5,5,...(defeated>=2?[3,3]:[])];loot.forEach((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/loot.length,d=t===5?72:58;spawnDessert(clamp(e.x+Math.cos(a)*d,40,WORLD_W-40),clamp(e.y+Math.sin(a)*d,40,WORLD_H-40),t);});
+  /* reward: a whole-cake party that grows with every boss: 5, 8, 12, 17, 23 ... (+3, +4, +5, ...). Each pair dropped into the
+     stomach digests for the big XP bonus. The cakes pop out in a spiral around the boss so they do not pile on each other. */
+  const cakes=cakeReward(defeated);
+  for(let i=0;i<cakes;i++){const a=i*2.39996,d=62+58*Math.sqrt(i);spawnDessert(clamp(e.x+Math.cos(a)*d,40,WORLD_W-40),clamp(e.y+Math.sin(a)*d,40,WORLD_H-40),5);}
   const relicNext=e.relic&&elapsed>=600&&stageFor(level)>=5&&relics.length+pending<2;if(relicNext)pending++;
-  banner('win','BOSS CLEAR',e.icon+' '+e.name+' 격파!','홀케이크 ×2'+(defeated>=2?' · 컵케이크 ×2':'')+' · 체력 18% 회복'+(relicNext?' · 유물 선택':''),2400);
-  say(e.name+' 격파! 홀케이크 2개를 주우세요');sound.event('chest');return true;
+  banner('win','BOSS CLEAR',e.icon+' '+e.name+' 격파!','홀케이크 ×'+cakes+' · 체력 18% 회복'+(relicNext?' · 유물 선택':''),2400);
+  say(e.name+' 격파! 홀케이크 '+cakes+'개 파티!');sound.event('chest');return true;
 
  }
  function offer(){if(!pending||relics.length>=2||state!=='run')return false;options=Object.keys(RELICS).filter(k=>!relics.includes(k));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}options=options.slice(0,3);setState('relic');return true;}
