@@ -334,6 +334,52 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
   #sssStage .choice-card .choice-icon{grid-area:icon;width:64px;height:64px;font-size:34px;margin:6px 0 6px 6px}
   #sssStage .choice-card .choice-meta{grid-area:meta;align-items:flex-start;text-align:left;margin-top:6px}
 }
+/* phone upright, ranked by what a run needs:
+   1 battle view, 2 stomach + queue, 3 HP, 4 EXP/level, 5 owned skills, 6 time/boss, 7 run stats, 8 relics, 9 slime art, 10 labels and help text.
+   Low ranks give way first: the battle labels float over the field, the stomach help text goes (menu -> 게임 방법 has it),
+   the slime art only takes the room the skills leave, and the tutorial bubble covers the boss/stat rows instead of the field (tutorial.js). */
+@container sss (max-aspect-ratio: 3/4){
+  #sssStage #gameRoot{--tut-dock:1}
+  /* phone-shaped window: always show the virtual joystick (it also works with a mouse drag), not only after a touch is detected */
+  #sssStage .joystick{display:block}
+  #sssStage .sss-battle{position:relative}
+  #sssStage .sss-battle .head{position:absolute;z-index:4;top:16px;left:18px;max-width:calc(100% - 200px);display:flex;align-items:center;gap:8px;padding:0;background:none;pointer-events:none}
+  #sssStage .sss-battle .head .ribbon{flex:none;font-size:15px;padding:3px 12px 4px;box-shadow:0 0 0 2.5px #fff,0 3px 0 2.5px var(--ring-d)}
+  #sssStage .sss-battle .head .head-hint{display:none}
+  #sssStage .sss-battle .stage-label{flex:0 1 auto;min-width:0;padding:3px 14px 4px;border-radius:999px;background:#fffdfbe6;box-shadow:0 0 0 2px var(--ring),0 3px 0 1px var(--ring-d);font-size:14px!important}
+  #sssStage .sss-battle .arena,#sssStage.sss-compact .sss-battle .arena{margin:8px}
+  #sssStage .sss-stomach #message{display:none}
+  #sssStage .sss-side,#sssStage.sss-compact .sss-side{gap:8px;padding:10px}
+  #sssStage .sss-portrait{flex:1 1 0;min-height:64px;max-height:230px}
+  #sssStage #portrait,#sssStage.sss-compact #portrait{height:100%;aspect-ratio:auto}
+  #sssStage .sss-portrait #characterName{left:6px;top:6px;bottom:auto;transform:none;font-size:13px;padding:2px 10px}
+  #sssStage .sss-side-title,#sssStage.sss-compact .sss-side-title{display:none}
+  #sssStage .sss-side .build,#sssStage.sss-compact .sss-side .build{flex:1 1 auto;min-height:64px}
+  #sssStage .sss-side .relic-bar{flex-wrap:nowrap;justify-content:center;gap:8px;padding:6px 8px}
+  #sssStage .relic-bar small{display:none}
+  #sssStage .relic-bar .ribbon{font-size:13px}
+  #sssStage .relic-slot{width:36px;height:36px;font-size:18px}
+}
+/* phone upright on a short screen (most phones, at the smallest UI scale): slimmer top rows, the field and the stomach split the rest evenly,
+   and the stomach's queue chip and spit button share one row (its name ribbon goes) so the jar gets the height */
+@container sss (max-aspect-ratio: 3/4) and (max-height: 1150px){
+  #sssStage #gameRoot,#sssStage.sss-compact #gameRoot{grid-template-rows:52px 48px 54px minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:10px 10px 12px}
+  #sssStage .xp-level{height:52px;width:72px}
+  #sssStage .xp-level-head{height:17px;line-height:18px;font-size:11px}
+  #sssStage .xp-level b{font-size:27px;line-height:30px}
+  #sssStage .xp-gauge,#sssStage .campaign-strip{height:44px}
+  #sssStage .xp-row .xp-track{height:24px}
+  #sssStage .sss-menu-btn{height:46px;width:54px;font-size:11px}
+  #sssStage .sss-menu-btn .ico{width:20px;height:20px}
+  #sssStage .stat-head{height:20px;font-size:12px}
+  #sssStage .stat-val b{font-size:20px}
+  #sssStage .sss-stomach{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head spit" "box box"}
+  #sssStage .sss-stomach .head{grid-area:head;min-width:0;padding:8px 4px 2px 10px}
+  #sssStage .sss-stomach .head .ribbon{display:none}
+  #sssStage .sss-stomach .queue-chip{margin-left:0}
+  #sssStage .sss-stomach .spit-row{grid-area:spit;align-self:center;padding:8px 10px 2px 0}
+  #sssStage .sss-stomach-box{grid-area:box;padding:4px 8px 8px}
+}
 
 /* ---------- skill / relic info card (tap or click a sidebar chip) ---------- */
 #sssStage .skill-chip[data-skill],#sssStage .relic-slot.owned{cursor:pointer;transition:transform .12s}
@@ -352,11 +398,17 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
    first open (card was hidden): both tracks start on the tap, no fade.  switching skills: .06s scale delay plus a .04s fade. */
 #sssStage .skill-pop.show{animation:skill-pop-switch .56s linear both,skill-pop-fade .04s linear both}
 #sssStage .skill-pop.show.fresh{animation:skill-pop-open .5s linear both}
-/* the box pops first; its content (icon, name, text) fades in once the box is about full size, so the blurry scaling text is barely seen.
-   first open: from .16s (after the first big swing), switching skills: from .22s (same point after the .06s scale delay). Clear .2s later. */
-#sssStage .skill-pop.show>*{animation:skill-pop-content .2s cubic-bezier(.3,0,.3,1) .22s both}
-#sssStage .skill-pop.show.fresh>*{animation-delay:.16s}
-@keyframes skill-pop-content{from{opacity:0}to{opacity:1}}
+/* the box and the skill icon pop together; the text then fades in line by line once the box is about full size, so blurry scaling text is barely seen.
+   first open: name from .16s (after the first big swing), switching skills: from .22s (same point after the .06s scale delay).
+   each later line (level, description, notes) starts .05s after the one before and rises 5px while it fades in over .2s. */
+#sssStage .skill-pop{--pop-text:.22s}
+#sssStage .skill-pop.fresh{--pop-text:.16s}
+#sssStage .skill-pop.show .skill-pop-head b,#sssStage .skill-pop.show .skill-pop-head small,#sssStage .skill-pop.show>p{animation:skill-pop-content .2s cubic-bezier(.3,0,.3,1) calc(var(--pop-text) + var(--i,0) * .05s) both}
+#sssStage .skill-pop-head small{--i:1}
+#sssStage .skill-pop>p:nth-of-type(1){--i:2}
+#sssStage .skill-pop>p:nth-of-type(2){--i:3}
+#sssStage .skill-pop>p:nth-of-type(n+3){--i:4}
+@keyframes skill-pop-content{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes skill-pop-fade{from{opacity:0}to{opacity:1}}
 @keyframes skill-pop-open{
   0%{transform:translateY(calc(var(--pop-rise) * 1.0000)) scale(0.5000)}
@@ -470,7 +522,7 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
   98.21%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
   100%{transform:translateY(calc(var(--pop-rise) * 0.0000)) scale(1.0000)}
 }
-@media(prefers-reduced-motion:reduce){#sssStage .skill-pop.show,#sssStage .skill-pop.show.fresh,#sssStage .skill-pop.show>*{animation:none}}
+@media(prefers-reduced-motion:reduce){#sssStage .skill-pop.show,#sssStage .skill-pop.show.fresh,#sssStage .skill-pop.show .skill-pop-head b,#sssStage .skill-pop.show .skill-pop-head small,#sssStage .skill-pop.show>p{animation:none}}
 #sssStage .skill-pop-head{display:flex;align-items:center;gap:12px;min-width:0}
 #sssStage .skill-pop-icon{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:linear-gradient(#fff,#ffeef5);box-shadow:0 0 0 2px var(--ring);font-size:28px;line-height:1}
 #sssStage .skill-pop-head b{display:block;font-weight:400;font-size:21px;line-height:1.25;color:var(--rose-d)}

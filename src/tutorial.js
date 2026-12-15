@@ -175,7 +175,21 @@
   function start() { if (active) stop(); active = true; index = 0; showStep(); }
   function stop() { active = false; clearTimeout(advancing); advancing = 0; bubble.hidden = true; setFocus(null); }
   function finish() { markDone(); stop(); }
-  function syncBubble() { bubble.hidden = !active || state !== 'run'; if (focused) focused.classList.toggle('tut-focus', !bubble.hidden); }
+  function syncBubble() { bubble.hidden = !active || state !== 'run'; if (focused) focused.classList.toggle('tut-focus', !bubble.hidden); if (!bubble.hidden) dockBubble(); }
+  /* Phone upright (ui.css sets --tut-dock:1): the bubble covers the boss/stat rows instead of the battle view, so the field and stomach stay visible.
+     The EXP row above and the menu button stay uncovered. Elsewhere it sits at the top of the battle view. */
+  const arena = get('battle').parentElement, root = get('gameRoot');
+  function dockBubble() {
+    const tools = panel('.campaign-strip') || panel('.sss-tools'), dock = !!tools && getComputedStyle(root).getPropertyValue('--tut-dock').trim() === '1';
+    const home = dock ? root : arena;
+    if (bubble.parentElement !== home) home.append(bubble);
+    bubble.classList.toggle('docked', dock);
+    bubble.style.top = dock ? tools.offsetTop + 'px' : '';
+    bubble.style.left = dock ? tools.offsetLeft + tools.offsetWidth / 2 + 'px' : '';
+    bubble.style.width = dock ? tools.offsetWidth + 'px' : '';
+  }
+  addEventListener('resize', () => { if (!bubble.hidden) dockBubble(); });
+  addEventListener('orientationchange', () => setTimeout(() => { if (!bubble.hidden) dockBubble(); }, 300));
   q('.tut-skip').onclick = () => { finish(); say('튜토리얼을 건너뛰었어요. 메뉴 → 게임 방법에서 다시 볼 수 있어요.'); focusBattle(); };
   q('.tut-next').onclick = () => { finish(); say('모험 시작! 15분 동안 살아남으세요.'); focusBattle(); };
 
