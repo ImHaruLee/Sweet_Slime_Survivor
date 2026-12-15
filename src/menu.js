@@ -16,7 +16,7 @@
   }
   const roster=get('v15Roster');
   /* drag to slide the slime list, the slime detail and the codex with a mouse too (src/drag-scroll.js); a short click still picks a slime */
-  if(window.sssDragScroll){sssDragScroll(roster);sssDragScroll(document.querySelector('#v15Menu .v15-profile'));sssDragScroll(document.querySelector('#v15Menu .codex-grid'));}
+  if(window.sssDragScroll){sssDragScroll(roster);sssDragScroll(document.querySelector('#v15Menu .v15-profile'));sssDragScroll(document.querySelector('#v15Menu .codex-grid'));sssDragScroll(document.getElementById('choices'));}
   function renderRoster(){roster.innerHTML='';characters.forEach(ch=>{
     const b=document.createElement('button');
     b.type='button';b.className='v15-character';b.dataset.character=ch.id;

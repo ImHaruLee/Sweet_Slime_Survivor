@@ -193,7 +193,7 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
   background:repeating-conic-gradient(from 0deg,#ffffff70 0deg 9deg,transparent 9deg 22.5deg);
   -webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:sss-spin 40s linear infinite}
 #sssStage .overlay>*{position:relative}
-#sssStage .overlay.level-overlay{justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}
+#sssStage .overlay.level-overlay{justify-content:center;overflow:hidden}
 #sssStage .overlay h2{margin:0;font-size:clamp(40px,4.2cqw,64px);font-weight:400;line-height:1.05;color:#ff6fa8;--o:#fff;--d:#a9426f;letter-spacing:.02em;
   text-shadow:0 3px 0 var(--o),3px 0 0 var(--o),-3px 0 0 var(--o),0 -3px 0 var(--o),2.2px 2.2px 0 var(--o),-2.2px 2.2px 0 var(--o),2.2px -2.2px 0 var(--o),-2.2px -2.2px 0 var(--o),0 6px 0 var(--d),3px 5px 0 var(--d),-3px 5px 0 var(--d);animation:sss-pop .45s cubic-bezier(.2,1.6,.4,1) both}
 #sssStage .overlay p{margin:0;padding:8px 22px;border-radius:999px;background:#fff;box-shadow:0 0 0 2.5px var(--ring);color:var(--ink);font-size:17px;line-height:1.5}
@@ -227,7 +227,7 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 #sssStage .choice-card .choice-combo{align-self:stretch;margin-top:2px;padding:7px 9px;border:0;border-radius:12px;background:var(--tl);color:var(--ink-soft);font-size:12.5px;line-height:1.45;opacity:1}
 #sssStage .choices .choice-card .choice-warn{background:#ffe3e3;color:#c4455a}
 #sssStage .choices .choice-card .choice-keep{background:#e3f7ee;color:#2f8a68}
-@keyframes sss-card{0%{opacity:0;transform:translateY(30px) scale(.85)}100%{opacity:1;transform:none}}
+@keyframes sss-card{0%{opacity:0;transform:translateY(-16px) scale(.88)}100%{opacity:1;transform:none}}
 @keyframes card-shine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
 
 /* ---------- in-game menu ---------- */
@@ -592,3 +592,19 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 /* the 1 / 2 / 3 key badges on the cards only make sense with a keyboard */
 @media(hover:none) and (pointer:coarse){#sssStage .choice-key{display:none}}
 body.touch-ui #sssStage .choice-key{display:none}
+
+/* ---------- level-up / relic screen spacing and scrolling ----------
+   Only the card list scrolls, and only when the cards do not fit: the screen around it stays still, so the rotating rays
+   behind it can no longer make a scrollbar appear and disappear. More room between the header parts and between cards. */
+#sssStage .overlay.level-overlay{gap:18px;padding-top:max(28px,3.6cqh);padding-bottom:max(28px,3.6cqh)}
+#sssStage .overlay.level-overlay>h2{margin-bottom:2px}
+#sssStage .overlay.level-overlay>p.level-info{gap:12px;margin-bottom:4px}
+#sssStage .overlay.level-overlay>#choices{flex:0 1 auto;min-height:0;grid-template-rows:none;grid-auto-rows:max-content;align-content:start;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pink) transparent;gap:22px;padding:14px 16px 24px}
+#sssStage .overlay.level-overlay>#choices::-webkit-scrollbar{width:8px}
+#sssStage .overlay.level-overlay>#choices::-webkit-scrollbar-thumb{background:var(--pink);border-radius:999px}
+#sssStage.sss-compact .overlay.level-overlay{gap:10px}
+#sssStage.sss-compact .overlay.level-overlay>#choices{gap:14px;padding:8px 12px 14px}
+@container sss (max-aspect-ratio: 3/4){
+  #sssStage .overlay.level-overlay{padding-left:26px;padding-right:26px}
+  #sssStage .overlay.level-overlay>#choices{gap:20px}
+}
