@@ -70,6 +70,12 @@
 #sssStage .v15-profile dd{margin:0;padding:4px 8px 6px;text-align:center;font-size:clamp(26px,2.2cqw,40px);font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
 #sssStage .v15-stomach{grid-area:stomach;align-self:start;--stom-h:max(150px,min(40cqh,16cqw,400px));width:calc(var(--stom-h)*445/680 + 28px);display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:12px 14px 10px;border:0;border-radius:20px;background:var(--pink-l);text-align:center}
 #sssStage #v15StomachArt svg{display:block;height:var(--stom-h);width:auto}
+/* The stomach box has fixed edges in every layout: its top lines up with the slime's name row and its bottom stops right above the
+   HP / speed boxes. contain:size keeps its own content out of the row sizing (so it can never push rows apart or spill over the stats),
+   and the stomach drawing scales to the height that leaves, up to its normal size, centred, with the stomach name and trait under it. */
+#sssStage .v15-stomach{align-self:stretch;contain:size;min-height:0;overflow:hidden;justify-content:flex-end}
+#sssStage #v15StomachArt{flex:1 1 0;min-height:40px;width:100%;display:flex;align-items:center;justify-content:center}
+#sssStage #v15StomachArt svg{height:100%;max-height:var(--stom-h);max-width:100%}
 #sssStage .v15-stomach b{display:inline-block;padding:2px 12px;border-radius:999px;background:#fff;color:var(--rose-d);font-size:clamp(14px,1.05cqw,18px);font-weight:400;white-space:nowrap}
 #sssStage .v15-stomach small{display:table;margin:5px auto 0;padding:1px 10px;border-radius:999px;background:#fff;color:var(--mint-d);font-size:clamp(12px,.95cqw,16px);line-height:1.35;word-break:keep-all}
 #sssStage .v15-stomach small:empty{display:none}
@@ -144,7 +150,7 @@
      the panel scrolls if it is short. Rows are max-content so they keep their own height (auto rows shrank below their content
      and squashed the description and stat boxes to nothing); an empty 1fr row before the stats pins them to the bottom of a tall
      panel instead of leaving a blank gap under them. The stomach name wraps instead of overflowing its narrow box. */
-  #sssStage .v15-profile{--avatar:clamp(84px,11cqw,128px);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:calc(var(--avatar) + 8px) max-content 1fr max-content;grid-template-areas:"top stomach" "desc stomach" ". ." "stats stats"}
+  #sssStage .v15-profile{--avatar:clamp(84px,11cqw,128px);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:calc(var(--avatar) + 8px) max-content 1fr max-content;grid-template-areas:"top stomach" "desc stomach" ". stomach" "stats stats"}
   #sssStage .v15-profile p{min-height:0;margin-top:10px}
   #sssStage .v15-profile dl{margin-top:12px}
   #sssStage .v15-stomach{--stom-h:max(96px,min(15cqh,24cqw,280px));padding:8px 8px 7px;gap:6px}
