@@ -69,7 +69,7 @@ const juice=(()=>{
   function flash(id,cls){const n=$(id);if(!n)return;n.classList.remove(cls);void n.offsetWidth;n.classList.add(cls);setTimeout(()=>n.classList.remove(cls),520);}
   return {reduced,reset(){particles=[];stomachParticles=[];ejections=[];flights.forEach(n=>n.remove());flights=[];eatUntil=hitUntil=move=0;},
     moving(v){move=v?1:0;},motion(){return {move,eat:clock()<eatUntil,hit:clock()<hitUntil};},
-    hit(e){e.flashUntil=clock()+.09;burst(particles,e.x,e.y,'#fff6da',3,52);},
+    hit(e){const now=clock();if(e.boss){/* Fixed 80ms flash, then 170ms of normal art. Continuous hits never extend the flash. */if(now>=(e.nextFlashAt||0)){e.flashUntil=now+.08;e.nextFlashAt=now+.25;}}else e.flashUntil=now+.09;burst(particles,e.x,e.y,'#fff6da',3,52);},
     white(e){return clock()<(e.flashUntil||0);},
     kill(e){burst(particles,e.x,e.y,e.color,9+e.tier*2,95);},
     playerHit(){hitUntil=clock()+.19;burst(particles,p.x,p.y,'#ff91b0',9,85);},
