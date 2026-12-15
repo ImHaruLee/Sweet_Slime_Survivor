@@ -1,0 +1,3 @@
+# Local standalone build output; publish index.html only.
+/dist/
+/play-*.html

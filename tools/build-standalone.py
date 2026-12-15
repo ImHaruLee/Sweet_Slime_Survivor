@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh asset cache-busters in index.html and build the single-file page.
 
-    python3 tools/build-standalone.py play-v25.5.html
+    python3 tools/build-standalone.py dist/play.html
 
 1. Every `assets/*.css?v=` and `src/*.js?v=` link in index.html gets the first
    12 hex digits of the file's SHA-256 (index.html is rewritten in place).
@@ -52,6 +52,7 @@ def main():
     page = LINK.sub(lambda m: inline_css(m.group(1)), html)
     page = SCRIPT.sub(lambda m: '<script>\n' + (ROOT / m.group(1)).read_text(encoding='utf-8') + '\n</script>', page)
     out = ROOT / sys.argv[1]
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding='utf-8')
     print(f'{out.name}: {len(page.encode("utf-8")):,} bytes')
 
