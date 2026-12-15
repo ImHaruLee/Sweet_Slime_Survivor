@@ -73,7 +73,10 @@
 /* The stomach box has fixed edges in every layout: its top lines up with the slime's name row and its bottom stops right above the
    HP / speed boxes. contain:size keeps its own content out of the row sizing (so it can never push rows apart or spill over the stats),
    and the stomach drawing scales to the height that leaves, up to its normal size, centred, with the stomach name and trait under it. */
-#sssStage .v15-stomach{align-self:stretch;contain:size;min-height:0;overflow:hidden;justify-content:flex-end}
+#sssStage .v15-stomach{align-self:start;contain:size;min-height:0;overflow:hidden;justify-content:flex-end;
+  /* top-anchored; as tall as the space down to the stats allows, but never taller than 1.9 x its width, so on a tall panel it keeps
+     its shape instead of stretching all the way down */
+  --stom-w:calc(var(--stom-h) * 445 / 680 + 28px);width:var(--stom-w);height:100%;max-height:calc(var(--stom-w) * 1.9)}
 #sssStage #v15StomachArt{flex:1 1 0;min-height:40px;width:100%;display:flex;align-items:center;justify-content:center}
 #sssStage #v15StomachArt svg{height:100%;max-height:var(--stom-h);max-width:100%}
 #sssStage .v15-stomach b{display:inline-block;padding:2px 12px;border-radius:999px;background:#fff;color:var(--rose-d);font-size:clamp(14px,1.05cqw,18px);font-weight:400;white-space:nowrap}
