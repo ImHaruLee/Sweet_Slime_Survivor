@@ -12,16 +12,16 @@ const juice=(()=>{
   // Presentation-only snapshots: removed desserts never participate in collisions,
   // merging, XP or field drops while they are being expelled.
   function spit(items,all=false){
-    const sorted=[...items].sort((a,b)=>(a.y-a.r)-(b.y-b.r));
+    const sorted=[...items].sort((a,b)=>dessertTop(a)-dessertTop(b));
     if(!sorted.length)return;
     const opening=stomachGeometry(MW,MH,activeCharacter).points;
     const center=(opening[0][0]+opening[opening.length-1][0])/2;
     const spacing=all?Math.min(.042,.22/Math.max(1,sorted.length-1)):0;
     sorted.forEach((o,i)=>{
-      const r=o.popped&&!reduced?popRadius(o.r,o.stomachAge??1):o.r;
+      const r=o.r,rx=dessertRX(o),ry=dessertRY(o);
       const delay=reduced?0:i*spacing,prep=reduced?0:all?.10:.075;
       const travel=reduced?.14:all?.44+Math.min(.07,o.y/MH*.07):.32;
-      ejections.push({x:o.x,y:o.y,r,t:o.t,rot:o._rot||0,age:-delay,prep,travel,center,openingY:opening[0][1],all,sprayed:false});
+      ejections.push({x:o.x,y:o.y,r,rx,ry,t:o.t,rot:o._rot||0,age:-delay,prep,travel,center,openingY:opening[0][1],all,sprayed:false});
     });
     // Bound the visual queue even if several automatic expulsions overlap.
     if(ejections.length>120)ejections.splice(0,ejections.length-120);
@@ -41,7 +41,7 @@ const juice=(()=>{
       const q=ejections[i];q.age+=dt;
       if(q.age>=q.prep+q.travel){ejections.splice(i,1);continue;}
       const u=Math.max(0,Math.min(1,(q.age-q.prep)/q.travel));
-      if(reduced){ctx.save();ctx.globalAlpha=1-u;dessert(ctx,q.x,q.y,q.r,q.t);ctx.restore();continue;}
+      if(reduced){ctx.save();ctx.globalAlpha=1-u;ctx.translate(q.x,q.y);ctx.scale(q.rx/q.r,q.ry/q.r);dessert(ctx,0,0,q.r,q.t);ctx.restore();continue;}
       const ready=q.age>=q.prep;
       const prep=q.age<0?0:Math.min(1,q.age/q.prep);
       const pull=Math.pow(u,1.55),gather=1-Math.pow(1-u,2);
@@ -53,7 +53,7 @@ const juice=(()=>{
       if(ready&&!q.sprayed&&y<=q.openingY){q.sprayed=true;spray(q,x,q.openingY);}
       ctx.save();ctx.globalAlpha=alpha;
       if(ready&&u>.15&&u<.88){ctx.strokeStyle='#fff3e4';ctx.lineWidth=2;ctx.globalAlpha=alpha*.32;for(let k=-1;k<=1;k++){const sx=x+k*q.r*.26;ctx.beginPath();ctx.moveTo(sx,y+q.r*.48);ctx.lineTo(sx,y+q.r*.48+12+u*22);ctx.stroke();}ctx.globalAlpha=alpha;}
-      ctx.translate(x,y);ctx.rotate(q.rot+Math.sin(q.x*.05)*u*.42);ctx.scale(shrink/stretch,shrink*stretch);dessert(ctx,0,0,q.r,q.t);ctx.restore();
+      ctx.translate(x,y);ctx.scale(q.rx/q.r*shrink/stretch,q.ry/q.r*shrink*stretch);ctx.rotate(q.rot+Math.sin(q.x*.05)*u*.42);dessert(ctx,0,0,q.r,q.t);ctx.restore();
     }
   }
   function flight(x,y,value){

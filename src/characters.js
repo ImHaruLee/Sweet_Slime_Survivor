@@ -170,16 +170,47 @@ function stomachGeometry(w,h,ch){
   const walls=points.slice(0,-1).map(([x,y],i)=>{const [xx,yy]=points[i+1],dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy);return {x,y,nx:dy/len,ny:-dx/len};});
   const result={points,walls,top,floor,left,right};wallCache.set(key,result);return result;
 }
+// One axis-aligned ellipse is shared by physics, rendering and overflow.
+// r remains the nominal dessert tier radius; rx/ry are the current physical axes.
+const dessertRX=o=>o.rx??o.r,dessertRY=o=>o.ry??o.r;
+const dessertTop=o=>o.y-dessertRY(o);
+function dessertSupport(o,nx,ny){const rx=dessertRX(o),ry=dessertRY(o);return rx===ry?rx:Math.hypot(rx*nx,ry*ny);}
+function refreshDessertShape(o,ch){
+  const oldRY=o.ry, sq=Math.max(-.32,Math.min(.38,o._sq||0));
+  const slide=ch.trait==='slick'&&o.landed?Math.min(.12,Math.abs(o.vx)/1100):0;
+  const r=o.popped?popRadius(o.r,o.stomachAge??1):o.r;
+  o.rx=r*(1+sq*.85)*(1+slide);o.ry=r*(1-sq)/(1+slide);
+  // Preserve bottom contact through a change of height; the solver resolves other contacts.
+  if(o.landed&&oldRY!==undefined)o.y+=oldRY-o.ry;
+}
+// Ellipse contact (Perram-Wertheim contact function), with a circle fast path.
+// Return the contact normal from u toward v and signed penetration; null when separated.
+function dessertContact(u,v,tolerance=0){
+  const ax=dessertRX(u),ay=dessertRY(u),bx=dessertRX(v),by=dessertRY(v),dx=v.x-u.x,dy=v.y-u.y;
+  if(Math.abs(dx)>ax+bx+tolerance||Math.abs(dy)>ay+by+tolerance)return null;
+  const dd=dx*dx+dy*dy,maxR=Math.max(ax,ay)+Math.max(bx,by)+tolerance;if(dd>maxR*maxR)return null;
+  if(ax===ay&&bx===by){const dist=Math.sqrt(dd),depth=ax+bx-dist;if(depth < -tolerance)return null;return {nx:dist>1e-6?dx/dist:1,ny:dist>1e-6?dy/dist:0,depth};}
+  if(dd<1e-10){return ax+bx<=ay+by?{nx:1,ny:0,depth:ax+bx}:{nx:0,ny:1,depth:ay+by};}
+  const a2=ax*ax,b2=ay*ay,da=bx*bx-a2,db=by*by-b2,x2=dx*dx,y2=dy*dy;
+  let lo=0,hi=1;
+  for(let i=0;i<10;i++){const k=(lo+hi)*.5,A=a2+k*da,B=b2+k*db;
+    const g=(1-2*k)*(x2/A+y2/B)-k*(1-k)*(x2*da/(A*A)+y2*db/(B*B));
+    if(g>0)lo=k;else hi=k;
+  }
+  const k=(lo+hi)*.5,xx=dx/(a2+k*da),yy=dy/(b2+k*db),len=Math.hypot(xx,yy),nx=xx/len,ny=yy/len;
+  const depth=dessertSupport(u,nx,ny)+dessertSupport(v,nx,ny)-dx*nx-dy*ny;
+  return depth>=-tolerance?{nx,ny,depth}:null;
+}
 function boundDessert(o,left,right,floor,ch){
   const g=stomachGeometry(right+left,floor+12,ch);
-  // A disk lies inside every inward half-plane. Multiple projection passes
+  // An ellipse lies inside every inward half-plane. Multiple projection passes
   // resolve contacts at corners; the open top has no ceiling.
   // Returns true when a floor or sloped wall holds the disk up (lands it).
   let supported=false;
   for(let pass=0;pass<5;pass++){
     let changed=false;
     for(const wall of g.walls){
-      const {x,y,nx,ny}=wall,d=(o.x-x)*nx+(o.y-y)*ny,overlap=o.r-d;
+      const {x,y,nx,ny}=wall,d=(o.x-x)*nx+(o.y-y)*ny,overlap=dessertSupport(o,nx,ny)-d;
       if(overlap<=1e-5)continue;
       changed=true;o.x+=nx*overlap;o.y+=ny*overlap;if(ny<-.2)supported=true;
       const v=o.vx*nx+o.vy*ny;
