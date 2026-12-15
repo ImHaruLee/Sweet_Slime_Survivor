@@ -3,7 +3,7 @@ const UNLOCKS={
  milky:{label:'기본 제공',test:s=>true},
  pudding:{label:'5단계 디저트 합체',test:s=>s.maxTier>=4},
  mint:{label:'한 판 설탕 부스러기 200개 수집',test:s=>s.bestSugar>=200},
- berry:{label:'케이크 여왕 첫 격파 (15분 클리어)',test:s=>s.wins>=1},
+ berry:{label:'케이크 여왕 첫 격파 및 최종 유물 획득',test:s=>s.wins>=1},
  choco:{label:'누적 적 1,000마리 처치',test:s=>s.kills>=1000},
  soda:{label:'한 판 연쇄 합체 4회',test:s=>s.bestChain>=4}
 };
@@ -22,6 +22,6 @@ const progress=(()=>{
   for(const k of kinds)data.discovered[k]=[...new Set([...data.discovered[k],...runDiscover[k]])];save();
   lastResult={won,time:Math.floor(elapsed),kills,level,sugar:runSugar,tier:runTier,chain:runChain,...campaign.summary(),unlocked:Object.keys(UNLOCKS).filter(id=>unlocked(id)&&!before.includes(id))};return lastResult;
  }
- function result(){if(!lastResult)return '';const r=lastResult;return '생존 '+Math.floor(r.time/60)+'분 '+r.time%60+'초 · Lv.'+r.level+' · '+r.kills+'마리 처치<br>보스 '+r.bosses+' · 유물 '+r.relics.length+'/2 · 최대 합체 '+(r.tier+1)+'단계 · 연쇄 ×'+r.chain+(r.unlocked.length?'<br>✨ 해금: '+r.unlocked.map(id=>CHARACTERS.find(c=>c.id===id).name).join(', '):'');}
+ function result(){if(!lastResult)return '';const r=lastResult;return '생존 '+Math.floor(r.time/60)+'분 '+r.time%60+'초 · Lv.'+r.level+' · '+r.kills+'마리 처치<br>보스 '+r.bosses+' · 유물 '+r.relics.length+'/'+MAX_RELICS+' · 최대 합체 '+(r.tier+1)+'단계 · 연쇄 ×'+r.chain+(r.unlocked.length?'<br>✨ 해금: '+r.unlocked.map(id=>CHARACTERS.find(c=>c.id===id).name).join(', '):'');}
  return {begin,finish,discover,merged,sugar:()=>{if(active)runSugar++;},unlocked,record:()=>data,seen:(k,id)=>data.discovered[k]?.includes(String(id))||runDiscover[k]?.has(String(id)),result,available:()=>available,reset(){data=blank();active=false;runSugar=runTier=runChain=0;runDiscover={};lastResult=null;save();}};
 })();
