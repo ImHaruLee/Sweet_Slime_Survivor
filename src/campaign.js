@@ -5,7 +5,21 @@ const BOSS_SCHEDULE=[
  {id:'berryKing',name:'거대 딸기 슬라임',icon:'🍓',atKills:BOSS_KILL_INTERVAL*1,r:76,hp:900,speed:44,damage:20,color:'#e56b99',radius:95,interval:3.8,patternLabel:'12방향 원형 탄막'},
  {id:'chocoLord',name:'초콜릿 골렘',icon:'🍫',atKills:BOSS_KILL_INTERVAL*2,r:84,hp:4000,speed:45,damage:30,color:'#986346',radius:120,interval:3.4,patternLabel:'9발 조준 부채꼴 탄막'},
  {id:'mintElite',name:'민트 기사',icon:'🌿',atKills:BOSS_KILL_INTERVAL*3,r:64,hp:6500,speed:85,damage:34,color:'#4cbf9b',radius:105,interval:3,patternLabel:'10방향 회전 교차 탄막'},
- {id:'cakeQueen',name:'케이크 여왕',icon:'👑',atKills:BOSS_KILL_INTERVAL*4,r:104,hp:15000,speed:54,damage:40,color:'#d38adf',radius:145,interval:3.1,final:true,patternLabel:'18방향·11발 교대 / 50% 이하 24방향·13발 격노'}
+ {id:'puddingTitan',name:'캐러멜 푸딩 거인',icon:'🍮',atKills:BOSS_KILL_INTERVAL*4,r:92,hp:11000,speed:38,damage:35,color:'#d9a34d',radius:130,interval:3.5,patternLabel:'8방향 이중 탄막 · 연속 충격파'},
+ {id:'sodaDragon',name:'탄산 소다 드래곤',icon:'🫧',atKills:BOSS_KILL_INTERVAL*5,r:80,hp:18000,speed:76,damage:36,color:'#79b8ee',radius:110,interval:2.9,patternLabel:'나선형 기포 탄막 · 3연속 추적 범위'},
+ {id:'macaronWitch',name:'마카롱 마녀',icon:'🪄',atKills:BOSS_KILL_INTERVAL*6,r:88,hp:27000,speed:60,damage:38,color:'#b78fdf',radius:125,interval:3.0,patternLabel:'양방향 부채꼴 탄막 · 십자 마법진'},
+ {id:'waferGuardian',name:'황금 웨하스 수호자',icon:'🧇',atKills:BOSS_KILL_INTERVAL*7,r:98,hp:40000,speed:50,damage:40,color:'#d9ae62',radius:150,interval:3.2,patternLabel:'16방향 교대 탄막 · 주변 4방향 충격파'},
+ {id:'cakeQueen',name:'케이크 여왕',icon:'👑',atKills:BOSS_KILL_INTERVAL*8,r:104,hp:55000,speed:54,damage:42,color:'#d38adf',radius:145,interval:3.1,final:true,patternLabel:'18방향·11발 교대 / 50% 이하 24방향·13발 격노'}
+];
+const CAMPAIGN_STAGES=[
+ {name:'딸기 설탕 평원',palette:['#f4d9ba','#f9e3c8'],accent:'#d99b86',enemy:0},
+ {name:'초콜릿 요새',palette:['#d4b49e','#e8ccb3'],accent:'#a77c68',enemy:4},
+ {name:'민트 정원',palette:['#c5e3d2','#deefe0'],accent:'#79aa96',enemy:3},
+ {name:'캐러멜 푸딩 호수',palette:['#f1d6a1','#fae9bc'],accent:'#ce9d53',enemy:2},
+ {name:'탄산 소다 협곡',palette:['#c5dfef','#e0effa'],accent:'#83b7d3',enemy:7},
+ {name:'마카롱 마법 숲',palette:['#e0c8eb','#f3e1f5'],accent:'#b694cd',enemy:1},
+ {name:'황금 웨하스 성채',palette:['#e5cd9d','#f5e4b8'],accent:'#bc9b5b',enemy:6},
+ {name:'케이크 왕궁',palette:['#ebc5d7','#f9e2eb'],accent:'#ce8eaf',enemy:8}
 ];
 const RELICS={
  crown:{name:'설탕 왕관',icon:'👑',desc:'합성 스킬 1종마다 모든 공격 피해 +10% (최대 +50%).'},
@@ -51,9 +65,13 @@ const campaign=(()=>{
   if(e.id==='berryKing'){angles=Array.from({length:12},(_,i)=>i*Math.PI/6+n*.23);speed=145;}
   else if(e.id==='chocoLord'){angles=Array.from({length:9},(_,i)=>target+(i-4)*.19);speed=190;r=8;}
   else if(e.id==='mintElite'){angles=Array.from({length:10},(_,i)=>n*.38+i*Math.PI/5);speed=225;r=6;}
+  else if(e.id==='puddingTitan'){angles=Array.from({length:16},(_,i)=>(i%8)*Math.PI/4+(i>=8?.16:0)+n*.12);speed=160;r=9;}
+  else if(e.id==='sodaDragon'){angles=Array.from({length:18},(_,i)=>n*.65+i*Math.PI/9);speed=220;r=6;}
+  else if(e.id==='macaronWitch'){angles=Array.from({length:14},(_,i)=>target+(i>=7?Math.PI:0)+(i%7-3)*.20);speed=205;r=7;}
+  else if(e.id==='waferGuardian'){angles=Array.from({length:16},(_,i)=>i*Math.PI/8+(n%2)*Math.PI/16);speed=210;r=9;}
   else if(n%2===0){angles=Array.from({length:rage?24:18},(_,i)=>i*2*Math.PI/(rage?24:18)+n*.19);speed=rage?215:175;r=8;}
   else{angles=Array.from({length:rage?13:11},(_,i)=>target+(i-(rage?6:5))*.17);speed=rage?250:215;r=8;}
-  volleys.push({boss:e,angles,speed,r,left:.75,damage:e.damage*.55,color:e.id==='mintElite'?'#8ce9f7':e.final?'#ffadf3':'#ffd06f'});
+  volleys.push({boss:e,angles,speed,r,left:.75,damage:e.damage*.55,color:e.id==='mintElite'||e.id==='sodaDragon'?'#8ce9f7':e.id==='macaronWitch'?'#deb1ff':e.final?'#ffadf3':'#ffd06f'});
  }
  function updateProjectiles(dt){
   for(let i=volleys.length-1;i>=0;i--){const v=volleys[i];v.left-=dt;if(v.left>0)continue;volleys.splice(i,1);if(v.boss!==boss)continue;
@@ -70,7 +88,10 @@ const campaign=(()=>{
   else if(boss&&boss.hp>0){
    if(dist(boss.x-p.x,boss.y-p.y)>650&&!bossVisible(boss,60))leash(boss);
    boss.volleyTimer-=dt;if(boss.volleyTimer<=0){queueVolley(boss);boss.volleyTimer=boss.final&&boss.hp<=boss.max*.5?1.8:boss.id==='berryKing'?3.5:boss.id==='chocoLord'?2.8:2.3;}boss.attackTimer-=dt;
-   if(boss.attackTimer<=0){boss.attackTimer=boss.final&&boss.hp<=boss.max*.5?boss.interval*.8:boss.interval;hazards.push({x:p.x,y:p.y,r:boss.radius,left:1.15,life:1.15,damage:boss.damage});if(boss.final){for(const dx of [-180,180])hazards.push({x:clamp(p.x+dx,10,WORLD_W-10),y:p.y,r:90,left:1.65,life:1.65,damage:boss.damage*.8});}}
+   if(boss.attackTimer<=0){boss.attackTimer=boss.final&&boss.hp<=boss.max*.5?boss.interval*.8:boss.interval;hazards.push({x:p.x,y:p.y,r:boss.radius,left:1.15,life:1.15,damage:boss.damage});if(boss.id==='puddingTitan'){hazards.push({x:p.x,y:p.y,r:boss.radius+45,left:1.85,life:1.85,damage:boss.damage*.7});}
+   else if(boss.id==='sodaDragon'){const a=Math.atan2(p.y-boss.y,p.x-boss.x);for(let j=1;j<=2;j++){const x=clamp(p.x+Math.cos(a)*j*88,10,WORLD_W-10),y=clamp(p.y+Math.sin(a)*j*88,10,WORLD_H-10);hazards.push({x,y,r:70,left:1.15+j*.35,life:1.15+j*.35,damage:boss.damage*.7});}}
+   else if(boss.id==='macaronWitch'||boss.id==='waferGuardian'){const gap=boss.id==='macaronWitch'?115:180;for(const [dx,dy] of [[gap,0],[-gap,0],[0,gap],[0,-gap]])hazards.push({x:clamp(p.x+dx,10,WORLD_W-10),y:clamp(p.y+dy,10,WORLD_H-10),r:boss.id==='macaronWitch'?55:82,left:1.55,life:1.55,damage:boss.damage*.7});}
+   if(boss.final){for(const dx of [-180,180])hazards.push({x:clamp(p.x+dx,10,WORLD_W-10),y:p.y,r:90,left:1.65,life:1.65,damage:boss.damage*.8});}}
   }
   for(let i=hazards.length-1;i>=0;i--){const q=hazards[i];q.left-=dt;if(q.left<=0){if(dist(p.x-q.x,p.y-q.y)<q.r+12)hurt(q.damage);fx.push({x:q.x,y:q.y,r:8,max:q.r,life:.35,total:.35,c:'#ff7e87'});hazards.splice(i,1);}}
   updateProjectiles(dt);if(bellPending){bellPending=false;pulse(135,7,'#ffda76');}
@@ -89,8 +110,9 @@ const campaign=(()=>{
      stomach digests for the big XP bonus. The cakes pop out in a spiral around the boss so they do not pile on each other. */
   const cakes=cakeReward(defeated);
   for(let i=0;i<cakes;i++){const a=i*2.39996,d=62+58*Math.sqrt(i);spawnDessert(clamp(e.x+Math.cos(a)*d,40,WORLD_W-40),clamp(e.y+Math.sin(a)*d,40,WORLD_H-40),5);}
-  banner('win','BOSS CLEAR',e.icon+' '+e.name+' 격파!','홀케이크 ×'+cakes+' · 체력 18% 회복 · 유물 상자',2400);
-  say(e.name+' 격파! 홀케이크 '+cakes+'개와 유물 상자를 주우세요');sound.event('chest');return true;
+  banner('win','BOSS CLEAR',e.icon+' '+e.name+' 격파!','STAGE '+stage()+' · '+CAMPAIGN_STAGES[stage()-1].name+' · 홀케이크 ×'+cakes+' · 유물 상자',2400);
+  lootText.push({x:p.x,y:p.y-55,text:'STAGE '+stage()+' · '+CAMPAIGN_STAGES[stage()-1].name,life:3,total:3});
+  say('다음 스테이지: '+CAMPAIGN_STAGES[stage()-1].name+' · 홀케이크 '+cakes+'개와 유물 상자');sound.event('chest');return true;
 
  }
  function offer(){if(pending||state!=='run'||cheerT>0)return false;const i=relicChests.findIndex(q=>dist(p.x-q.x,p.y-q.y)<42);if(i<0)return false;pending=relicChests.splice(i,1)[0];fx.push({x:pending.x,y:pending.y,r:12,max:90,life:.65,total:.65,c:'#ffe496'});sound.event('chest');options=Object.keys(RELICS).filter(k=>!relics.includes(k));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}options=options.slice(0,3);setState('relic');return true;}
@@ -130,6 +152,7 @@ const campaign=(()=>{
   ctx.save();for(const v of volleys){if(v.boss!==boss)continue;ctx.strokeStyle='#fff1b6';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.globalAlpha=.75;for(const ang of v.angles){ctx.beginPath();ctx.moveTo(boss.x+Math.cos(ang)*boss.r,boss.y+Math.sin(ang)*boss.r);ctx.lineTo(boss.x+Math.cos(ang)*(boss.r+65),boss.y+Math.sin(ang)*(boss.r+65));ctx.stroke();}}
   ctx.globalAlpha=1;ctx.setLineDash([]);for(const q of projectiles){ctx.beginPath();ctx.arc(q.x,q.y,q.r+2,0,Math.PI*2);ctx.fillStyle='#60314e';ctx.fill();ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle=q.color;ctx.fill();ctx.strokeStyle='#fff8ef';ctx.lineWidth=1.5;ctx.stroke();}ctx.restore();
  }
+ function stage(){return Math.min(CAMPAIGN_STAGES.length,defeated+1);}
  function sync(){const bar=$('bossHud');bar.hidden=!boss;if(boss){$('bossName').textContent=boss.icon+' '+boss.name;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('bossValue').textContent=Math.max(0,Math.ceil(boss.hp))+' / '+boss.max;}const target=BOSS_SCHEDULE[next]?.atKills;const text=boss?'보스 전투 중':finalCleared?'마지막 유물 상자':warnLeft>0?'보스 등장 임박':target?'다음 보스 '+Math.max(0,target-kills).toLocaleString('ko-KR')+'킬':'최종 전투';if($('nextBoss').textContent!==text)$('nextBoss').textContent=text;}
- return {reset,tick,killed,timeScale,celebrating:()=>cheerT>0||finalCleared,offer,renderOffer,choose,skip,hurt,damageFactor,renderWorld,drawRelicChests,drawRelicMarkers,drawBoss,drawProjectiles,sync,hasRelic, speed:()=>hasRelic('wings')?1.15:1,magnet:()=>hasRelic('wings')?45:0,haste:()=>hasRelic('crystal')?1.25:1,won:()=>finalDefeated,summary:()=>({bosses:defeated,relics:[...relics]})};
+ return {reset,tick,killed,stage,timeScale,celebrating:()=>cheerT>0||finalCleared,offer,renderOffer,choose,skip,hurt,damageFactor,renderWorld,drawRelicChests,drawRelicMarkers,drawBoss,drawProjectiles,sync,hasRelic, speed:()=>hasRelic('wings')?1.15:1,magnet:()=>hasRelic('wings')?45:0,haste:()=>hasRelic('crystal')?1.25:1,won:()=>finalDefeated,summary:()=>({bosses:defeated,relics:[...relics]})};
 })();
