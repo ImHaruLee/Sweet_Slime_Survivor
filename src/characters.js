@@ -59,7 +59,7 @@ const CHARACTERS = [
     "h": 120,
     "skill": "⚡ 번개",
     "shape": "좁고 깊은 위장",
-    "desc": "빠르게 필드를 탐험하는 수집가. 시원하고 매끄러운 위장이라 디저트가 빨리 떨어지고 잘 미끄러져 빈틈을 찾아 들어가며, 연쇄 합체가 더 빨리 이어집니다.",
+    "desc": "빠르게 필드를 탐험하는 수집가. 시원하고 매끄러운 위장이라 디저트가 빨리 떨어지고 잘 미끄러져 빈틈을 찾아 들어가며, 연쇄 합체가 더 빨리 이어집니다. 폭식 시 0.1초마다 연속으로 삼킵니다(다른 슬라임의 2배 속도).",
     "playable": true,
     "start": "lightning",
     "bounce": 0.13,
@@ -71,7 +71,8 @@ const CHARACTERS = [
     "trait": "slick",
     "slide": 0.92,
     "gravity": 920,
-    "chainDelay": 0.65
+    "chainDelay": 0.65,
+    "repeatInterval": 0.1
   },
   {
     "id": "berry",
@@ -147,6 +148,7 @@ const CHARACTERS = [
   }
 ];
 let activeCharacter=CHARACTERS[0];
+function swallowRepeatInterval(ch=activeCharacter){return ch.repeatInterval??0.2;}
 function characterDimensions(ch){return {width:Math.round(324*ch.w/100)+16,height:Math.round(452*ch.h/100)+108};}
 function selectCharacter(id){activeCharacter=CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];}
 const wallCache=new Map();

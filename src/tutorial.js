@@ -42,7 +42,7 @@
     },
     {
       title: '위장에 삼키기',
-      text: t => (t ? '위장 칸을 톡 누르면' : '위장 칸을 클릭하면') + ' 대기열 맨 앞 디저트를 그 위치에 떨어뜨려요. ' + (t ? '0.7초 넘게 꾹 누르고 있으면' : '마우스를 0.7초 넘게 누르고 있으면') + ' 0.2초마다 연속으로 삼켜요(폭식).',
+      text: t => (t ? '위장 칸을 톡 누르면' : '위장 칸을 클릭하면') + ' 대기열 맨 앞 디저트를 그 위치에 떨어뜨려요. ' + (t ? '0.7초 넘게 꾹 누르고 있으면' : '마우스를 0.7초 넘게 누르고 있으면') + ' 0.2초마다 연속으로 삼켜요(폭식). 민트 슬라임은 0.1초마다 삼켜요.',
       art: t => svg('<rect width="320" height="220" fill="#fff4f8"/>' + pocket(100, 46, 120, 162) + emoji(182, 24, 22, '🍬') + label(144, 24, 'NEXT', 13, '#8a5f7e') +
         arrow(182, 52, 182, 120, '#ffd24d') + emoji(182, 136, 26, '🍬') + emoji(134, 184, 30, '🍪') + emoji(188, 186, 26, '🍬') +
         (t ? emoji(244, 70, 40, '👆') : `<path d="M232 56l0 34 9-8 7 15 7-3-7-15 12-1z" fill="#fff" stroke="#5b3152" stroke-width="2.5" stroke-linejoin="round"/>`) +
@@ -138,7 +138,7 @@
       target: () => panel('.sss-stomach'), event: 'drop', enter() { ensureQueue(3); } },
     { title: '합체', text: t => '같은 디저트 두 개가 닿으면 한 단계 위 디저트로 합체해요. 방금 떨어뜨린 사탕 위를 한 번 더 ' + (t ? '눌러' : '클릭해') + ' 쿠키 🍪를 만들어 보세요!',
       target: () => panel('.sss-stomach'), event: 'merge', enter() { ensureQueue(3); }, tick() { ensureQueue(2); return false; } },
-    { title: '폭식 (연속 삼키기)', text: t => (t ? '위장 칸을 0.7초 넘게 꾹 누르고 있어 보세요.' : '위장 칸에서 마우스 버튼을 0.7초 넘게 꾹 누르고 있어 보세요.') + ' 0.2초마다 연속으로 삼켜요.',
+    { title: '폭식 (연속 삼키기)', text: t => (t ? '위장 칸을 0.7초 넘게 꾹 누르고 있어 보세요.' : '위장 칸에서 마우스 버튼을 0.7초 넘게 꾹 누르고 있어 보세요.') + ' '+swallowRepeatInterval().toFixed(1)+'초마다 연속으로 삼켜요.',
       target: () => panel('.sss-stomach'), event: 'hold', enter() { ensureQueue(6); }, tick() { ensureQueue(3); return false; } },
     { title: '레벨업', text: () => '반짝이는 설탕 부스러기는 하나 주울 때마다 경험치 0.2가 올라요. 주변 부스러기를 모아 경험치 바를 채우고, 레벨업 카드 하나를 골라 보세요!',
       target: () => panel('.xp-gauge'),
