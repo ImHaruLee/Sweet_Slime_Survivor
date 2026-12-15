@@ -4,7 +4,7 @@
      jiggle (pudding)  a donut-or-bigger merge makes the jelly stomach wobble and shakes the desserts around it
      syrup  (berry)    landed desserts are drawn slowly toward the middle, over a pink syrup pool
      fizz   (soda)     every 3-4 s a bubble burst kicks a few low desserts upward (never near the danger line), with rising bubbles
-   slick (mint) and solid (choco) are numbers only, plus a little look of their own.
+   slick (mint) has its own sliding motion; solid (choco) uses rigid, equal-mass rolling desserts.
    Every stomach also animates its desserts differently (squash spring, roll, stretch): see ANIM below. */
 (() => {
   'use strict';
@@ -28,14 +28,14 @@
        jiggle    big, slow, wobbly squash that spreads through the pile (and the merge shake wobbles them too)
        slick     light squash; desserts roll with their sliding speed and stretch sideways while sliding
        syrup     slow, sticky squash, desserts sag and press into each other
-       solid     hardly deforms
+       solid     rigid rolling, no squash or wobble
        fizz      springy, bouncy squash that ripples through neighbours, a stretch when a bubble kicks them up, faint fizz */
   const ANIM = {
     standard: { k: 380, c: 15, hit: .16, press: .5, couple: .08 },
     jiggle: { k: 160, c: 4.5, hit: .3, press: .9, couple: .35 },
     slick: { k: 420, c: 18, hit: .12, press: .3, couple: .05, roll: true, stretch: true },
     syrup: { k: 110, c: 17, hit: .22, press: .8, couple: .2, sag: .05 },
-    solid: { k: 900, c: 45, hit: .05, press: .1, couple: 0 },
+    solid: { k: 900, c: 45, hit: 0, press: 0, couple: 0, rigid: true, roll: true },
     fizz: { k: 300, c: 6, hit: .3, press: .75, couple: .4, idle: .018 }
   };
   const anim = () => ANIM[activeCharacter.trait] || ANIM.standard;
@@ -108,6 +108,8 @@
       }
       for (let i = sparks.length - 1; i >= 0; i--) if ((sparks[i].age += dt) > sparks[i].life) sparks.splice(i, 1);
       const a = anim(), now = performance.now() / 1000;
+      // Rigid desserts cannot accumulate squash, even in a dense stack. Skip the soft contact pass.
+      if(a.rigid){for(const o of orbs){o._sq=0;o._sqv=0;o._rot=((o._rot||0)+o.vx*dt/o.r)%(Math.PI*2);refreshDessertShape(o,ch);}return;}
       contacts(orbs, a, ch);
       for (const o of orbs) { animate(o, dt, a, now); refreshDessertShape(o,ch); }
     },

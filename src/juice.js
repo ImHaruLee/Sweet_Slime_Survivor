@@ -15,10 +15,12 @@ const juice=(()=>{
     const sorted=[...items].sort((a,b)=>dessertTop(a)-dessertTop(b));
     if(!sorted.length)return;
     const opening=stomachGeometry(MW,MH,activeCharacter).points;
-    const center=(opening[0][0]+opening[opening.length-1][0])/2;
+    const mouthCenter=(opening[0][0]+opening[opening.length-1][0])/2;
+    const left=Math.min(opening[0][0],opening[opening.length-1][0]),right=Math.max(opening[0][0],opening[opening.length-1][0]);
     const spacing=all?Math.min(.042,.22/Math.max(1,sorted.length-1)):0;
     sorted.forEach((o,i)=>{
       const r=o.r,rx=dessertRX(o),ry=dessertRY(o);
+      const center=all?mouthCenter:Math.max(left,Math.min(right,o.x));
       const delay=reduced?0:i*spacing,prep=reduced?0:all?.10:.075;
       const travel=reduced?.14:all?.44+Math.min(.07,o.y/MH*.07):.32;
       ejections.push({x:o.x,y:o.y,r,rx,ry,t:o.t,rot:o._rot||0,age:-delay,prep,travel,center,openingY:opening[0][1],all,sprayed:false});

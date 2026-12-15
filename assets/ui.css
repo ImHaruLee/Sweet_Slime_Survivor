@@ -649,3 +649,11 @@ body.touch-ui #sssStage .choice-key{display:none}
 #endingScreen .ending-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;flex:none;padding-bottom:5px}
 #endingScreen .ending-actions button{min-height:38px;font-size:clamp(13px,2vw,19px);padding:6px 18px}
 @media(max-height:500px) and (orientation:landscape){#endingScreen .ending-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:6px 18px;align-items:center;text-align:center;max-height:none}#endingScene{grid-column:1;grid-row:1/6;width:100%}#endingScreen .ending-kicker,#endingScreen h2,#endingMessage,#endingStats,#endingScreen .ending-actions{grid-column:2}#endingScreen h2{font-size:clamp(23px,3.3vw,34px)}}
+
+/* Relic replacement is a second step in the existing choice overlay. */
+#sssStage #relicActions{display:flex;flex:none;justify-content:center;align-items:center;gap:12px;max-width:100%;flex-wrap:wrap}
+#sssStage #relicActions[hidden],#sssStage #relicBack[hidden]{display:none!important}
+#sssStage #relicBack{flex:none;min-height:36px;padding:6px 24px;font-size:16px}
+#sssStage.sss-compact #relicBack{min-height:32px;font-size:14px;padding:4px 20px}
+#sssStage .overlay.level-overlay>#choices.relic-replacing{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,640px)}
+@media(max-width:600px) and (orientation:portrait){#sssStage .overlay.level-overlay>#choices.relic-replacing{grid-template-columns:1fr;max-width:520px}}
