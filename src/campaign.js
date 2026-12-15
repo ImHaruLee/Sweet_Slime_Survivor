@@ -17,9 +17,9 @@ const RELICS={
  wings:{name:'요정의 날개',icon:'🪽',desc:'이동 속도 +15%, 설탕과 디저트 자석 범위 +45.'}
 };
 const campaign=(()=>{
- let next=0,boss=null,hazards=[],projectiles=[],volleys=[],relics=[],pending=0,options=[],spent=false,bellKills=0,bellPending=false,finalDefeated=false,defeated=0,warned=-1,slowT=0;
+ let next=0,boss=null,hazards=[],projectiles=[],volleys=[],relics=[],pending=0,options=[],spent=false,bellKills=0,bellPending=false,finalDefeated=false,defeated=0,warned=-1,slowT=0,cheerT=0;
  const hasRelic=k=>relics.includes(k);
- function reset(){next=0;boss=null;hazards=[];projectiles=[];volleys=[];relics=[];pending=0;options=[];spent=false;bellKills=0;bellPending=false;finalDefeated=false;defeated=0;warned=-1;slowT=0;clearFx();renderRelics();}
+ function reset(){next=0;boss=null;hazards=[];projectiles=[];volleys=[];relics=[];pending=0;options=[];spent=false;bellKills=0;bellPending=false;finalDefeated=false;defeated=0;warned=-1;slowT=0;cheerT=0;clearFx();renderRelics();}
  /* V25.5 boss show: a 2.4 s WARNING (red edges + banner), the boss drops in from above with a growing shadow and lands with a shake
     that shoves the small fry back; on defeat a white flash, shake, short slow motion and a banner with the reward. */
  const BOSS_WARN=2.4,BOSS_DROP=.75,BOSS_LIFT=320;
@@ -32,7 +32,7 @@ const campaign=(()=>{
  function land(b){b.enter=0;b.lift=0;b.speed=b.baseSpeed;pulseClass($('battle'),'boss-shake',520);sound.event('kill');
   fx.push({x:b.x,y:b.y,r:b.r,max:b.r+200,life:.55,total:.55,c:'#fff0c4'},{x:b.x,y:b.y,r:b.r*.6,max:b.r+120,life:.4,total:.4,c:b.color});
   for(const e of enemies){if(e===b||e.boss)continue;const dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy)||1;if(d<b.r+220){const push=110*(1-d/(b.r+220))+30;e.x=clamp(e.x+dx/d*push,e.r,WORLD_W-e.r);e.y=clamp(e.y+dy/d*push,e.r,WORLD_H-e.r);}}}
- function timeScale(real){if(slowT>0){slowT-=real;return .3;}return 1;}
+ function timeScale(real){if(cheerT>0)cheerT-=real;if(slowT>0){slowT-=real;return .3;}return 1;}
 
  function renderRelics(){const el=$('relicSlots');el.innerHTML=Array.from({length:2},(_,i)=>{const k=relics[i],r=RELICS[k];return r?'<span class="relic-slot owned" title="'+r.name+' · '+r.desc+(k==='candle'&&spent?' (사용 완료)':'')+'">'+r.icon+'</span>':'<span class="relic-slot" title="후반 보상">◇</span>';}).join('');$('relicCount').textContent=relics.length+' / 2';}
  function spawnBoss(spec){
@@ -76,7 +76,7 @@ const campaign=(()=>{
   if(hasRelic('bell')&&++bellKills>=25){bellKills=0;bellPending=true;}
   if(!e.boss)return false;
   defeated++;boss=null;hazards=[];projectiles=[];volleys=[];progress.discover('boss',e.id);
-  slowT=.9;pulseClass(arena(),'boss-flash',460);pulseClass($('battle'),'boss-shake',520);sound.event('evolve');
+  slowT=.9;cheerT=1.6;pulseClass(arena(),'boss-flash',460);pulseClass($('battle'),'boss-shake',520);sound.event('evolve');
   for(let i=0;i<3;i++)fx.push({x:e.x,y:e.y,r:e.r*(.4+i*.3),max:e.r+140+i*90,life:.5+i*.2,total:.5+i*.2,c:i===1?'#fff6d8':e.color});
   if(e.final){finalDefeated=true;banner('win','FINAL BOSS',e.icon+' '+e.name+' 격파!','달콤한 왕국을 지켜냈어요!',2400);return true;}
   p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.18);xp+=8+defeated*5;
@@ -107,5 +107,5 @@ const campaign=(()=>{
   ctx.globalAlpha=1;ctx.setLineDash([]);for(const q of projectiles){ctx.beginPath();ctx.arc(q.x,q.y,q.r+2,0,Math.PI*2);ctx.fillStyle='#60314e';ctx.fill();ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle=q.color;ctx.fill();ctx.strokeStyle='#fff8ef';ctx.lineWidth=1.5;ctx.stroke();}ctx.restore();
  }
  function sync(){const bar=$('bossHud');bar.hidden=!boss;if(boss){$('bossName').textContent=boss.icon+' '+boss.name;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('bossValue').textContent=Math.max(0,Math.ceil(boss.hp))+' / '+boss.max;}$('nextBoss').textContent=boss?'보스 전투 중':next<BOSS_SCHEDULE.length?'다음 보스 '+Math.max(0,Math.ceil(BOSS_SCHEDULE[next].at-elapsed))+'초':'최종 전투';}
- return {reset,tick,killed,timeScale,offer,renderOffer,choose,hurt,damageFactor,renderWorld,drawBoss,drawProjectiles,sync,hasRelic, speed:()=>hasRelic('wings')?1.15:1,magnet:()=>hasRelic('wings')?45:0,haste:()=>hasRelic('crystal')?1.25:1,won:()=>finalDefeated,summary:()=>({bosses:defeated,relics:[...relics]})};
+ return {reset,tick,killed,timeScale,celebrating:()=>cheerT>0,offer,renderOffer,choose,hurt,damageFactor,renderWorld,drawBoss,drawProjectiles,sync,hasRelic, speed:()=>hasRelic('wings')?1.15:1,magnet:()=>hasRelic('wings')?45:0,haste:()=>hasRelic('crystal')?1.25:1,won:()=>finalDefeated,summary:()=>({bosses:defeated,relics:[...relics]})};
 })();
