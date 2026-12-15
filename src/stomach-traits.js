@@ -15,30 +15,57 @@
 
   function reset() { fizzIn = rnd(3, 4); wobble = wobbleMax = 0; bubbles.length = sparks.length = 0; }
 
-  /* Dessert animation per stomach: every dessert carries a small squash spring (o._sq: + flattened, - stretched tall).
-     A hard landing kicks the spring; k is its stiffness, c its damping, hit how much a full-speed landing squashes.
+  /* Dessert animation per stomach: soft desserts that touch and push each other.
+     Every dessert carries a squash spring (o._sq: + flattened, - stretched tall), always drawn straight up and down standing on
+     its bottom (squashing along the contact direction looked like being crushed diagonally). Each step looks at what it
+     touches - other desserts and the stomach walls (this runs before the engine separates overlapping desserts, so the overlap
+     is the push between them):
+       press   resting contacts flatten it a little; desserts under others carry their weight and flatten more
+       hit     desserts that bump into each other (or land) kick the spring
+       couple  a dessert's wobble spreads into the desserts touching it, so a pile jiggles together
+     k is the spring stiffness, c its damping.
        standard  light squash that settles quickly
-       jiggle    big, slow, wobbly squash (and the merge shake wobbles them too)
+       jiggle    big, slow, wobbly squash that spreads through the pile (and the merge shake wobbles them too)
        slick     light squash; desserts roll with their sliding speed and stretch sideways while sliding
-       syrup     slow, sticky squash that eases back, and a slight sag while resting
+       syrup     slow, sticky squash, desserts sag and press into each other
        solid     hardly deforms
-       fizz      springy, bouncy squash, a stretch when a bubble kicks them up, and a faint fizzy breathing */
+       fizz      springy, bouncy squash that ripples through neighbours, a stretch when a bubble kicks them up, faint fizz */
   const ANIM = {
-    standard: { k: 380, c: 15, hit: .16 },
-    jiggle: { k: 160, c: 4.5, hit: .3 },
-    slick: { k: 420, c: 18, hit: .12, roll: true, stretch: true },
-    syrup: { k: 110, c: 17, hit: .22, sag: .05 },
-    solid: { k: 900, c: 45, hit: .05 },
-    fizz: { k: 300, c: 6, hit: .28, idle: .018 }
+    standard: { k: 380, c: 15, hit: .16, press: .5, couple: .08 },
+    jiggle: { k: 160, c: 4.5, hit: .3, press: .9, couple: .35 },
+    slick: { k: 420, c: 18, hit: .12, press: .3, couple: .05, roll: true, stretch: true },
+    syrup: { k: 110, c: 17, hit: .22, press: .8, couple: .2, sag: .05 },
+    solid: { k: 900, c: 45, hit: .05, press: .1, couple: 0 },
+    fizz: { k: 300, c: 6, hit: .3, press: .75, couple: .4, idle: .018 }
   };
   const anim = () => ANIM[activeCharacter.trait] || ANIM.standard;
   const kick = (o, amount) => { o._sqv = (o._sqv || 0) + amount * Math.sqrt(anim().k); };
+  /* gather contacts: o._c = {press: how hard it is squeezed, n: neighbours touching it} */
+  function contacts(orbs, a, ch) {
+    for (const o of orbs) o._c = { press: 0, n: [] };
+    const add = (o, ux, uy, w) => { o._c.press += w; };
+    for (let i = 0; i < orbs.length; i++) for (let j = i + 1; j < orbs.length; j++) {
+      const u = orbs[i], v = orbs[j], dx = v.x - u.x, dy = v.y - u.y, sum = u.r + v.r + 1.5, d2 = dx * dx + dy * dy;
+      if (d2 >= sum * sum) continue;
+      const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d, overlap = (sum - d) / Math.min(u.r, v.r);
+      /* the lower one carries the upper one's weight */
+      const wu = Math.min(1, overlap * 2) * (ny > .3 ? .6 : ny < -.3 ? 1.4 : 1), wv = Math.min(1, overlap * 2) * (ny > .3 ? 1.4 : ny < -.3 ? .6 : 1);
+      add(u, nx, ny, wu * v.r / u.r); add(v, -nx, -ny, wv * u.r / v.r); u._c.n.push(v); v._c.n.push(u);
+      const rel = (u.vx - v.vx) * nx + (u.vy - v.vy) * ny; /* closing speed along the contact line */
+      if (rel > 70) { const s = a.hit * Math.min(1, (rel - 40) / 480); kick(u, s * .8); kick(v, s * .8); }
+    }
+    const walls = stomachGeometry(MW, MH, ch).walls;
+    for (const o of orbs) for (const w of walls) { const d = (o.x - w.x) * w.nx + (o.y - w.y) * w.ny; if (d < o.r + 1.5) add(o, -w.nx, -w.ny, Math.min(1, (o.r + 1.5 - d) / 3) * (w.ny < -.5 ? 1.3 : .7)); }
+  }
   function animate(o, dt, a, now) {
+    const c = o._c || { press: 0, n: [] };
     const pv = o._pvy ?? 0;
     if (pv > 110 && o.vy < pv * .45) kick(o, a.hit * Math.min(1, (pv - Math.max(0, o.vy)) / 520)); /* landed hard */
     o._pvy = o.vy;
-    const rest = (a.sag && o.landed ? a.sag : 0) + (a.idle ? a.idle * Math.sin(now * 5.5 + o.id * 1.7) : 0);
-    o._sqv = (o._sqv || 0) + (-a.k * ((o._sq || 0) - rest) - a.c * (o._sqv || 0)) * dt;
+    const rest = Math.min(.16, c.press * .045 * a.press) + (a.sag && o.landed ? a.sag : 0) + (a.idle ? a.idle * Math.sin(now * 5.5 + o.id * 1.7) : 0);
+    /* wobble spreads into touching neighbours */
+    let pull = 0; if (a.couple) for (const v of c.n) pull += ((v._sq || 0) - (o._sq || 0));
+    o._sqv = (o._sqv || 0) + (-a.k * ((o._sq || 0) - rest) + a.couple * a.k * pull - a.c * (o._sqv || 0)) * dt;
     o._sq = Math.max(-.32, Math.min(.38, (o._sq || 0) + o._sqv * dt));
     if (a.roll) o._rot = ((o._rot || 0) + o.vx * dt / o.r) % (Math.PI * 2);
   }
@@ -81,15 +108,17 @@
       }
       for (let i = sparks.length - 1; i >= 0; i--) if ((sparks[i].age += dt) > sparks[i].life) sparks.splice(i, 1);
       const a = anim(), now = performance.now() / 1000;
+      if (!reduced()) contacts(orbs, a, ch);
       for (const o of orbs) animate(o, dt, a, now);
     },
     /* draw one dessert with its squash (kept standing on its bottom), slide stretch and roll */
     drawDessert(ctx, o, r) {
-      const a = anim(), sq = o._sq || 0;
-      let sx = 1 + sq * .85, sy = 1 - sq;
-      if (a.stretch && o.landed) { const s = Math.min(.12, Math.abs(o.vx) / 1100); sx *= 1 + s; sy /= 1 + s; }
-      if (reduced() || (Math.abs(sx - 1) < .004 && Math.abs(sy - 1) < .004 && !o._rot)) { dessert(ctx, o.x, o.y, r, o.t); return; }
-      ctx.save(); ctx.translate(o.x, o.y + r * (1 - sy)); ctx.scale(sx, sy); if (o._rot) ctx.rotate(o._rot);
+      const a = anim(), sq = o._sq || 0, slide = a.stretch && o.landed ? Math.min(.12, Math.abs(o.vx) / 1100) : 0;
+      if (reduced() || (Math.abs(sq) < .004 && slide < .004 && !o._rot)) { dessert(ctx, o.x, o.y, r, o.t); return; }
+      /* squash straight up and down, standing on its bottom (a squash along the contact direction looked like being crushed diagonally) */
+      let sx = 1 + sq * .85, sy = 1 - sq; if (slide) { sx *= 1 + slide; sy /= 1 + slide; }
+      ctx.save(); ctx.translate(o.x, o.y + r * (1 - sy)); ctx.scale(sx, sy);
+      if (o._rot) ctx.rotate(o._rot);
       dessert(ctx, 0, 0, r, o.t); ctx.restore();
     },
     merged(t, x, y, orbs) {

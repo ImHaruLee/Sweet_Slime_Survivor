@@ -7,7 +7,8 @@
    update(dt) runs every game step, drawGround() under the enemies, drawAir() over them. */
 (() => {
   'use strict';
-  const drops = [], fans = [];
+  /* landed: what just hit the ground stays a moment (a squash on impact, then a fade) so you can see what it was */
+  const drops = [], fans = [], landed = [], LINGER = .4;
   const reduced = () => !!(window.juice && juice.reduced);
   const KIND = {
     pudding: { icon: '🍮', size: 30, height: 260 },
@@ -20,12 +21,13 @@
     /* kind: KIND key; delay: seconds until it lands; r: ground marker radius; onLand(): the hit */
     drop(o) { drops.push({ age: 0, delay: .35, r: 30, color: '#ffd16e', ...o }); },
     fan(o) { fans.push({ age: 0, life: .28, ...o }); },
-    reset() { drops.length = 0; fans.length = 0; },
+    reset() { drops.length = 0; fans.length = 0; landed.length = 0; },
     update(dt) {
       for (let i = drops.length - 1; i >= 0; i--) {
         const d = drops[i]; d.age += dt;
-        if (d.age >= d.delay) { drops.splice(i, 1); if (d.onLand) d.onLand(d); }
+        if (d.age >= d.delay) { drops.splice(i, 1); landed.push({ kind: d.kind, x: d.x, y: d.y, spin: d.spin, age: 0 }); if (d.onLand) d.onLand(d); }
       }
+      for (let i = landed.length - 1; i >= 0; i--) if ((landed[i].age += dt) >= LINGER) landed.splice(i, 1);
       for (let i = fans.length - 1; i >= 0; i--) if ((fans[i].age += dt) >= fans[i].life) fans.splice(i, 1);
     },
     drawGround(c) {
@@ -47,10 +49,18 @@
     },
     drawAir(c) {
       for (const d of drops) {
-        const k = KIND[d.kind] || KIND.shell, f = Math.min(1, d.age / d.delay), h = k.height * (1 - f) * (1 - f);
+        /* falls from rest and speeds up like a dropped object (height 1 - t^2), hitting the ground at full speed */
+        const k = KIND[d.kind] || KIND.shell, f = Math.min(1, d.age / d.delay), h = k.height * (1 - f * f);
         c.save(); c.font = k.size + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
         if (d.kind === 'meteor' && !reduced()) { c.globalAlpha = .5; c.strokeStyle = '#ffb2d6'; c.lineWidth = 8; c.beginPath(); c.moveTo(d.x + 40, d.y - h - 60); c.lineTo(d.x, d.y - h); c.stroke(); c.globalAlpha = 1; }
         c.translate(d.x, d.y - h); if (!reduced()) c.rotate((d.spin || 0) * f); c.fillText(k.icon, 0, 0); c.restore();
+      }
+      for (const q of landed) {
+        const k = KIND[q.kind] || KIND.shell, t = q.age / LINGER, hit = reduced() ? 0 : Math.max(0, 1 - q.age / .12);
+        c.save(); c.font = k.size + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.globalAlpha = t < .55 ? 1 : 1 - (t - .55) / .45;
+        c.translate(q.x, q.y + k.size * .3 * hit); c.scale(1 + .3 * hit, 1 - .35 * hit); if (!reduced() && q.spin) c.rotate(q.spin);
+        c.fillText(k.icon, 0, 0); c.restore();
       }
     },
     drawBeam(c, l) {

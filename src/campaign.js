@@ -66,7 +66,7 @@ const campaign=(()=>{
    if(warned!==next&&kills>=BOSS_SCHEDULE[next].atKills){warned=next;warnLeft=BOSS_WARN;warn(BOSS_SCHEDULE[next]);}
    else if(warned===next){warnLeft=Math.max(0,warnLeft-dt);if(warnLeft<=0)spawnBoss(BOSS_SCHEDULE[next++]);}
   }
-  if(boss&&boss.enter>0){boss.enter-=dt;const f=Math.max(0,boss.enter/BOSS_DROP);boss.lift=BOSS_LIFT*f*f;boss.speed=0;if(boss.enter<=0)land(boss);}
+  if(boss&&boss.enter>0){boss.enter-=dt;const u=1-Math.max(0,boss.enter/BOSS_DROP);boss.lift=BOSS_LIFT*(1-u*u);/* falls from rest and speeds up into the landing */boss.speed=0;if(boss.enter<=0)land(boss);}
   else if(boss&&boss.hp>0){
    if(dist(boss.x-p.x,boss.y-p.y)>650&&!bossVisible(boss,60))leash(boss);
    boss.volleyTimer-=dt;if(boss.volleyTimer<=0){queueVolley(boss);boss.volleyTimer=boss.final&&boss.hp<=boss.max*.5?1.8:boss.id==='berryKing'?3.5:boss.id==='chocoLord'?2.8:2.3;}boss.attackTimer-=dt;
@@ -75,6 +75,7 @@ const campaign=(()=>{
   for(let i=hazards.length-1;i>=0;i--){const q=hazards[i];q.left-=dt;if(q.left<=0){if(dist(p.x-q.x,p.y-q.y)<q.r+12)hurt(q.damage);fx.push({x:q.x,y:q.y,r:8,max:q.r,life:.35,total:.35,c:'#ff7e87'});hazards.splice(i,1);}}
   updateProjectiles(dt);if(bellPending){bellPending=false;pulse(135,7,'#ffda76');}
  }
+ function cakeReward(n){let c=5;for(let k=1;k<n;k++)c+=k+2;return c;}
  function killed(e){
   if(hasRelic('bell')&&++bellKills>=25){bellKills=0;bellPending=true;}
   if(!e.boss)return false;
@@ -84,10 +85,12 @@ const campaign=(()=>{
   relicChests.push({x:clamp(e.x,32,WORLD_W-32),y:clamp(e.y,32,WORLD_H-32),final:!!e.final});
   if(e.final){finalCleared=true;banner('win','FINAL BOSS',e.icon+' '+e.name+' 격파!','마지막 유물 상자를 열어 모험을 완료하세요!',2400);say('마지막 유물 상자를 열어 주세요!');return true;}
   p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.18);xp+=8+defeated*5;
-  /* reward: whole cakes (a pair digests for the big XP bonus), plus cupcakes from the second boss on, popped out around the boss */
-  const loot=[5,5,...(defeated>=2?[3,3]:[])];loot.forEach((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/loot.length,d=t===5?72:58;spawnDessert(clamp(e.x+Math.cos(a)*d,40,WORLD_W-40),clamp(e.y+Math.sin(a)*d,40,WORLD_H-40),t);});
-  banner('win','BOSS CLEAR',e.icon+' '+e.name+' 격파!','홀케이크 ×2'+(defeated>=2?' · 컵케이크 ×2':'')+' · 체력 18% 회복 · 유물 상자',2400);
-  say(e.name+' 격파! 유물 상자와 홀케이크를 주우세요');sound.event('chest');return true;
+  /* reward: a whole-cake party that grows with every boss: 5, 8, 12, 17, 23 ... (+3, +4, +5, ...). Each pair dropped into the
+     stomach digests for the big XP bonus. The cakes pop out in a spiral around the boss so they do not pile on each other. */
+  const cakes=cakeReward(defeated);
+  for(let i=0;i<cakes;i++){const a=i*2.39996,d=62+58*Math.sqrt(i);spawnDessert(clamp(e.x+Math.cos(a)*d,40,WORLD_W-40),clamp(e.y+Math.sin(a)*d,40,WORLD_H-40),5);}
+  banner('win','BOSS CLEAR',e.icon+' '+e.name+' 격파!','홀케이크 ×'+cakes+' · 체력 18% 회복 · 유물 상자',2400);
+  say(e.name+' 격파! 홀케이크 '+cakes+'개와 유물 상자를 주우세요');sound.event('chest');return true;
 
  }
  function offer(){if(pending||relics.length>=MAX_RELICS||state!=='run'||cheerT>0)return false;const i=relicChests.findIndex(q=>dist(p.x-q.x,p.y-q.y)<42);if(i<0)return false;pending=relicChests.splice(i,1)[0];fx.push({x:pending.x,y:pending.y,r:12,max:90,life:.65,total:.65,c:'#ffe496'});sound.event('chest');options=Object.keys(RELICS).filter(k=>!relics.includes(k));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}options=options.slice(0,3);setState('relic');return true;}
