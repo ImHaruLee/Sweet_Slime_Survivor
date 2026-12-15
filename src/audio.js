@@ -17,6 +17,7 @@ const sound=(()=>{
     case 'drop':tone(260,.10,.11,'sine',0,165);break;
     case 'merge':tone(420+Math.min(n,6)*65,.16,.15,'triangle',0,840+Math.min(n,6)*65);break;
     case 'digest':tone(660,.17,.14,'sine',0,1320);tone(990,.22,.08,'sine',.08,1480);break;
+    case 'spit':tone(n>1?130:220,.12,.09,'triangle',0,95);tone(185,.19,.10,'sine',.07,560);tone(520,.08,.045,'sine',.20,240);break;
     case 'hurt':tone(170,.16,.16,'triangle',0,70);break;
     case 'level':for(const [i,k] of [72,76,79,84].entries())tone(note(k),.23,.12,'sine',i*.085);break;
     case 'evolve':for(const [i,k] of [60,67,72,76,79,84].entries())tone(note(k),.45,.13,'triangle',i*.09);break;
