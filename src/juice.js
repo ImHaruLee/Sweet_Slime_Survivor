@@ -1,7 +1,7 @@
 /* V18–19: presentation only, with bounded particle counts and reduced-motion support. */
 const juice=(()=>{
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let particles=[],stomachParticles=[],flights=[],eatUntil=0,hitUntil=0,move=0;
+  let particles=[],stomachParticles=[],flights=[],ejections=[],eatUntil=0,hitUntil=0,move=0;
   const clock=()=>performance.now()/1000;
   function burst(list,x,y,color,count=8,spread=90){
     if(reduced)count=Math.min(count,4);
@@ -9,6 +9,53 @@ const juice=(()=>{
     if(list.length>240)list.splice(0,list.length-240);
   }
   function drawList(ctx,list,dt){for(let i=list.length-1;i>=0;i--){const q=list[i];q.age+=dt;if(q.age>=q.life){list.splice(i,1);continue;}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=85*dt;ctx.globalAlpha=1-q.age/q.life;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r*(1-q.age/q.life*.5),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+  // Presentation-only snapshots: removed desserts never participate in collisions,
+  // merging, XP or field drops while they are being expelled.
+  function spit(items,all=false){
+    const sorted=[...items].sort((a,b)=>(a.y-a.r)-(b.y-b.r));
+    if(!sorted.length)return;
+    const opening=stomachGeometry(MW,MH,activeCharacter).points;
+    const center=(opening[0][0]+opening[opening.length-1][0])/2;
+    const spacing=all?Math.min(.042,.22/Math.max(1,sorted.length-1)):0;
+    sorted.forEach((o,i)=>{
+      const r=o.popped&&!reduced?popRadius(o.r,o.stomachAge??1):o.r;
+      const delay=reduced?0:i*spacing,prep=reduced?0:all?.10:.075;
+      const travel=reduced?.14:all?.44+Math.min(.07,o.y/MH*.07):.32;
+      ejections.push({x:o.x,y:o.y,r,t:o.t,rot:o._rot||0,age:-delay,prep,travel,center,openingY:opening[0][1],all,sprayed:false});
+    });
+    // Bound the visual queue even if several automatic expulsions overlap.
+    if(ejections.length>120)ejections.splice(0,ejections.length-120);
+  }
+  function spitting(){return ejections.some(q=>q.all);}
+  function spray(q,x,y){
+    if(reduced)return;
+    const count=q.all?4:8;
+    for(let i=0;i<count;i++){
+      const ang=-Math.PI/2+(Math.random()-.5)*1.55,s=90+Math.random()*140;
+      stomachParticles.push({x:x+(Math.random()-.5)*q.r*.5,y,vx:Math.cos(ang)*s,vy:Math.sin(ang)*s,age:0,life:.18+Math.random()*.24,color:i%2?'#fff8ed':'#f8c0e1',r:1.8+Math.random()*2.6});
+    }
+    if(stomachParticles.length>240)stomachParticles.splice(0,stomachParticles.length-240);
+  }
+  function drawEjections(ctx,dt){
+    for(let i=ejections.length-1;i>=0;i--){
+      const q=ejections[i];q.age+=dt;
+      if(q.age>=q.prep+q.travel){ejections.splice(i,1);continue;}
+      const u=Math.max(0,Math.min(1,(q.age-q.prep)/q.travel));
+      if(reduced){ctx.save();ctx.globalAlpha=1-u;dessert(ctx,q.x,q.y,q.r,q.t);ctx.restore();continue;}
+      const ready=q.age>=q.prep;
+      const prep=q.age<0?0:Math.min(1,q.age/q.prep);
+      const pull=Math.pow(u,1.55),gather=1-Math.pow(1-u,2);
+      const exitY=-q.r-10;
+      const x=q.x+(q.center-q.x)*gather+(ready?Math.sin(u*Math.PI)*Math.sin(q.x*.09)*q.r*.13:Math.sin(prep*Math.PI*3)*q.r*.025);
+      const y=ready?q.y+(exitY-q.y)*pull:q.y+Math.sin(prep*Math.PI)*Math.min(4,q.r*.08);
+      const shrink=1-.42*Math.pow(u,1.4),stretch=ready?1+.30*Math.sin(Math.PI*u):1-.12*Math.sin(prep*Math.PI);
+      const alpha=1-Math.max(0,(u-.8)/.2);
+      if(ready&&!q.sprayed&&y<=q.openingY){q.sprayed=true;spray(q,x,q.openingY);}
+      ctx.save();ctx.globalAlpha=alpha;
+      if(ready&&u>.15&&u<.88){ctx.strokeStyle='#fff3e4';ctx.lineWidth=2;ctx.globalAlpha=alpha*.32;for(let k=-1;k<=1;k++){const sx=x+k*q.r*.26;ctx.beginPath();ctx.moveTo(sx,y+q.r*.48);ctx.lineTo(sx,y+q.r*.48+12+u*22);ctx.stroke();}ctx.globalAlpha=alpha;}
+      ctx.translate(x,y);ctx.rotate(q.rot+Math.sin(q.x*.05)*u*.42);ctx.scale(shrink/stretch,shrink*stretch);dessert(ctx,0,0,q.r,q.t);ctx.restore();
+    }
+  }
   function flight(x,y,value){
     const from=M.getBoundingClientRect(),to=$('xpTrack').getBoundingClientRect();if(!from.width||!to.width)return;
     const node=document.createElement('div');node.className='xp-flight';node.textContent='+'+value+' XP';
@@ -18,7 +65,7 @@ const juice=(()=>{
     setTimeout(()=>{node.remove();flights=flights.filter(n=>n!==node);},800);
   }
   function flash(id,cls){const n=$(id);if(!n)return;n.classList.remove(cls);void n.offsetWidth;n.classList.add(cls);setTimeout(()=>n.classList.remove(cls),520);}
-  return {reduced,reset(){particles=[];stomachParticles=[];flights.forEach(n=>n.remove());flights=[];eatUntil=hitUntil=move=0;},
+  return {reduced,reset(){particles=[];stomachParticles=[];ejections=[];flights.forEach(n=>n.remove());flights=[];eatUntil=hitUntil=move=0;},
     moving(v){move=v?1:0;},motion(){return {move,eat:clock()<eatUntil,hit:clock()<hitUntil};},
     hit(e){e.flashUntil=clock()+.09;burst(particles,e.x,e.y,'#fff6da',3,52);},
     white(e){return clock()<(e.flashUntil||0);},
@@ -30,6 +77,7 @@ const juice=(()=>{
     finalMerge(x,y){eatUntil=clock()+.34;burst(stomachParticles,x,y,'#ffe4a3',18,115);flight(x,y,FINAL_DIGEST_XP);flash('xpTrack','xp-flash');},
     level(){flash('xpTrack','xp-flash');burst(particles,p.x,p.y,'#ffe19b',25,140);},
     evolve(){flash('battle','evolution-flash');burst(particles,p.x,p.y,'#ffd16b',36,180);},
-    world(ctx,dt){drawList(ctx,particles,dt);},stomach(ctx,dt){drawList(ctx,stomachParticles,dt);}
+    spit,spitting,
+    world(ctx,dt){drawList(ctx,particles,dt);},stomach(ctx,dt){drawEjections(ctx,dt);drawList(ctx,stomachParticles,dt);}
   };
 })();
