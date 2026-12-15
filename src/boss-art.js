@@ -46,43 +46,21 @@ const bossArt=(()=>{
   return {svg:svg(360,350,b,defs),w:360,h:350,cx:180,cy:221,r:106};
  }
  sources.cakeQueen=queen(false);sources.cakeQueenRage=queen(true);
- const sprites=new Map(),loading=new Set();
- const RASTER_SCALE=4,CACHE_LIMIT=3;
- // Decode at the actual texture size, rather than magnifying an intrinsic
- // 220px/360px SVG image after the browser may have rasterized it.
+ const sprites=new Map();
+ // Decode SVGs once and rasterize at 2x resolution. Keep SVG data self-contained for offline standalone builds.
  function load(id,src){
-  if(!src||sprites.has(id)||loading.has(id)||typeof Image==='undefined')return;
-  loading.add(id);
-  const w=src.w*RASTER_SCALE,h=src.h*RASTER_SCALE,img=new Image();
-  img.onerror=()=>{loading.delete(id);};
-  img.onload=()=>{
-   loading.delete(id);
-   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-   const ctx=canvas.getContext('2d');if(!ctx)return;
-   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,w,h);
-   sprites.set(id,{canvas,flash:null,...src});
-   while(sprites.size>CACHE_LIMIT){const key=sprites.keys().next().value,old=sprites.get(key);sprites.delete(key);old.canvas.width=old.canvas.height=1;if(old.flash)old.flash.width=old.flash.height=1;}
-  };
-  const sized=src.svg.replace(/(<svg[^>]*?\bwidth=")\d+(" height=")\d+(")/,(_,a,b,c)=>a+w+b+h+c);
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sized);
+  const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=src.w*2;canvas.height=src.h*2;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.drawImage(img,0,0,canvas.width,canvas.height);const flash=document.createElement('canvas');flash.width=canvas.width;flash.height=canvas.height;const fc=flash.getContext('2d');if(fc){fc.drawImage(canvas,0,0);fc.globalCompositeOperation='source-in';fc.fillStyle='#fff7ed';fc.fillRect(0,0,flash.width,flash.height);}sprites.set(id,{canvas,flash:fc?flash:null,...src});};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src.svg);
  }
- function prepare(id){load(id,sources[id]);if(id==='cakeQueen')load('cakeQueenRage',sources.cakeQueenRage);}
- function flashFor(s){
-  if(s.flash)return s.flash;
-  const flash=document.createElement('canvas');flash.width=s.canvas.width;flash.height=s.canvas.height;
-  const fc=flash.getContext('2d');if(!fc)return null;
-  fc.drawImage(s.canvas,0,0);fc.globalCompositeOperation='source-in';fc.fillStyle='#fff7ed';fc.fillRect(0,0,flash.width,flash.height);s.flash=flash;return flash;
- }
- prepare('berryKing');
+ if(typeof Image!=='undefined')for(const [id,src] of Object.entries(sources))load(id,src);
  function draw(ctx,e,time,reduced=false,white=false){
-  const rage=e.final&&e.hp<=e.max*.5,key=rage?'cakeQueenRage':e.id;prepare(e.id);const cachedKey=sprites.has(key)?key:e.id,s=sprites.get(cachedKey);if(!s)return false;sprites.delete(cachedKey);sprites.set(cachedKey,s);
+  const rage=e.final&&e.hp<=e.max*.5,key=rage?'cakeQueenRage':e.id,s=sprites.get(key)||sprites.get(e.id);if(!s)return false;
   const k=e.r/s.r,phase=e.phase||0,amp=e.id==='puddingTitan'?.075:e.id==='chocoLord'||e.id==='waferGuardian'?.022:e.id==='mintElite'?.055:.035;
   const squash=reduced?0:Math.sin(time*(e.id==='puddingTitan'?6:10)+phase)*amp;
   const bob=reduced?0:Math.max(0,Math.sin(time*(e.id==='mintElite'?13:8)+phase))*e.r*.055;
   ctx.save();ctx.translate(e.x,e.y-(e.lift||0)-bob);ctx.scale(k*(1+squash),k*(1-squash));
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(s.canvas,-s.cx,-s.cy,s.w,s.h);
-  if(white){const flash=flashFor(s);if(flash){ctx.globalAlpha=.56;ctx.drawImage(flash,-s.cx,-s.cy,s.w,s.h);}}
+  ctx.drawImage(s.canvas,-s.cx,-s.cy,s.w,s.h);
+  if(white&&s.flash){ctx.globalAlpha=.56;ctx.drawImage(s.flash,-s.cx,-s.cy,s.w,s.h);}
   ctx.restore();return true;
  }
- return {prepare,draw,source:id=>sources[id]?.svg,metrics:id=>{const s=sources[id];return s&&{w:s.w,h:s.h,cx:s.cx,cy:s.cy,r:s.r};}};
+ return {draw,source:id=>sources[id]?.svg,metrics:id=>{const s=sources[id];return s&&{w:s.w,h:s.h,cx:s.cx,cy:s.cy,r:s.r};}};
 })();
