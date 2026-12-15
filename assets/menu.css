@@ -134,8 +134,12 @@
 }
 @container sss (max-aspect-ratio: 1/1) and (max-width: 900px){
   #sssStage .v15-roster{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(170px,1fr)}
-  #sssStage .v15-profile{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;grid-template-areas:"top" "desc" "stats" "stomach";align-content:start}
-  #sssStage .v15-profile p{min-height:0}
-  #sssStage .v15-stomach{--stom-h:max(130px,min(16cqh,30cqw,300px));width:auto;flex-direction:row;justify-content:center;margin-top:14px}
+  /* One column that scrolls. A plain column (not grid rows) so every part keeps its own height when the panel is short:
+     grid rows here shrank below their content and squashed the description and the stat boxes to nothing. */
+  #sssStage .v15-profile{display:flex;flex-direction:column}
+  #sssStage .v15-profile>*{flex:none}
+  #sssStage .v15-profile p{min-height:0;margin-top:10px}
+  #sssStage .v15-profile dl{margin-top:12px}
+  #sssStage .v15-stomach{--stom-h:max(110px,min(14cqh,26cqw,260px));width:auto;align-self:stretch;flex-direction:row;justify-content:center;margin-top:14px;padding:10px 14px}
   #sssStage .v15-select-head{flex-wrap:wrap}
 }

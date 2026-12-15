@@ -538,3 +538,6 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 #sssStage .sss-side .build{-webkit-user-select:none;user-select:none}
 #sssStage .sss-side .build.dragging,#sssStage .sss-side .build.dragging *{cursor:grabbing!important}
 #sssStage .sss-side .build.dragging .skill-chip{transform:none!important}
+/* any drag-to-slide list (src/drag-scroll.js): grab cursor, no text selection, cards stop lifting while it moves */
+#sssStage .dragging,#sssStage .dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+#sssStage .v15-roster.dragging .v15-character{transform:none!important}

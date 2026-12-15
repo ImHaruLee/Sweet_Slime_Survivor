@@ -15,6 +15,8 @@
     return '<svg viewBox="0 0 445 680" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate('+((445-width)/2)+' 12)"><path d="'+path+'" fill="#f4d6e6" stroke="'+ch.color+'" stroke-width="9" stroke-linejoin="round"/><path d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'" stroke="#c36c89" stroke-width="6" stroke-dasharray="14 10"/><circle cx="'+(width/2)+'" cy="'+(g.floor-33)+'" r="26" fill="#c9986e"/><circle cx="'+(width/2)+'" cy="'+(g.floor-77)+'" r="16" fill="#e7a6c1"/></g></svg>';
   }
   const roster=get('v15Roster');
+  /* drag to slide the slime list, the slime detail and the codex with a mouse too (src/drag-scroll.js); a short click still picks a slime */
+  if(window.sssDragScroll){sssDragScroll(roster);sssDragScroll(document.querySelector('#v15Menu .v15-profile'));sssDragScroll(document.querySelector('#v15Menu .codex-grid'));}
   function renderRoster(){roster.innerHTML='';characters.forEach(ch=>{
     const b=document.createElement('button');
     b.type='button';b.className='v15-character';b.dataset.character=ch.id;

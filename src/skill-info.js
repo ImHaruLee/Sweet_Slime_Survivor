@@ -62,37 +62,10 @@
   for (const id of ['build', 'relicSlots']) if (get(id)) watch.observe(get(id), { childList: true });
   addEventListener('resize', close);
 
-  /* Drag anywhere on the skill area to slide it; a short press without moving still opens the card.
-     Touch uses the browser's own panning (a pan cancels the click); mouse and pen are handled here. */
+  /* Drag anywhere on the skill area to slide it; a short press without moving still opens the card (src/drag-scroll.js). */
   const build = get('build');
   if (build) {
-    const DRAG_START = 6;
-    let drag = null, swallowClick = false;
-    const stageScale = () => stage.getBoundingClientRect().width / stage.offsetWidth || 1;
-    const endDrag = e => {
-      if (!drag || (e && e.pointerId !== drag.id)) return;
-      if (drag.moved) { swallowClick = true; setTimeout(() => { swallowClick = false; }, 0); }
-      try { if (build.hasPointerCapture(drag.id)) build.releasePointerCapture(drag.id); } catch {}
-      build.classList.remove('dragging'); drag = null;
-    };
-    build.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch' || e.button !== 0) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: build.scrollLeft, top: build.scrollTop, moved: false };
-    });
-    build.addEventListener('pointermove', e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.moved) {
-        if (Math.hypot(dx, dy) < DRAG_START) return;
-        drag.moved = true; build.setPointerCapture(e.pointerId); build.classList.add('dragging'); close();
-      }
-      const k = stageScale(); build.scrollLeft = drag.left - dx / k; build.scrollTop = drag.top - dy / k;
-    });
-    build.addEventListener('pointerup', endDrag);
-    build.addEventListener('pointercancel', endDrag);
-    build.addEventListener('lostpointercapture', endDrag);
-    /* a drag must not also count as a tap on the chip it started on */
-    build.addEventListener('click', e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    if (window.sssDragScroll) sssDragScroll(build, { onStart: close });
     /* mouse wheel slides the one-row bar sideways */
     build.addEventListener('wheel', e => {
       if (build.scrollWidth <= build.clientWidth || build.scrollHeight > build.clientHeight || !e.deltaY) return;
