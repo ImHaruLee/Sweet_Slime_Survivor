@@ -144,13 +144,16 @@
      the panel scrolls if it is short. Rows are max-content so they keep their own height (auto rows shrank below their content
      and squashed the description and stat boxes to nothing); an empty 1fr row before the stats pins them to the bottom of a tall
      panel instead of leaving a blank gap under them. The stomach name wraps instead of overflowing its narrow box. */
-  #sssStage .v15-profile{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:max-content max-content 1fr max-content;grid-template-areas:"top stomach" "desc stomach" ". ." "stats stats"}
+  #sssStage .v15-profile{--avatar:clamp(84px,11cqw,128px);grid-template-columns:minmax(0,1fr) auto;grid-template-rows:calc(var(--avatar) + 8px) max-content 1fr max-content;grid-template-areas:"top stomach" "desc stomach" ". ." "stats stats"}
   #sssStage .v15-profile p{min-height:0;margin-top:10px}
   #sssStage .v15-profile dl{margin-top:12px}
   #sssStage .v15-stomach{--stom-h:max(96px,min(15cqh,24cqw,280px));padding:8px 8px 7px;gap:6px}
   #sssStage .v15-stomach b{max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;padding:2px 8px}
   /* text grows with the screen width here (the landscape sizes key off a 1600-wide screen and stay at their minimum on tall screens) */
-  #sssStage #v15Portrait{width:clamp(84px,11cqw,128px)}
+  #sssStage #v15Portrait{width:var(--avatar)}
+  /* The name row is as tall as the avatar, so when a slime's stomach box is taller (its name wraps to more lines) the extra height
+     goes to the description row below, and the avatar, name and description stay put while switching slimes. */
+  #sssStage .v15-profile-top,#sssStage .v15-profile p{align-self:start}
   #sssStage #v15CharacterType{font-size:clamp(12px,1.6cqw,17px)}
   #sssStage .v15-profile h3{font-size:clamp(26px,3.8cqw,42px)}
   #sssStage #v15Skill{font-size:clamp(14px,1.9cqw,20px)}
