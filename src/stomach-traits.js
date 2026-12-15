@@ -16,11 +16,12 @@
   function reset() { fizzIn = rnd(3, 4); wobble = wobbleMax = 0; bubbles.length = sparks.length = 0; }
 
   /* Dessert animation per stomach: soft desserts that touch and push each other.
-     Every dessert carries a squash spring (o._sq: + flattened, - stretched) along an axis (o._ax, o._ay: a doubled-angle unit
-     vector, so squeezing from left or right is the same axis). Each step looks at what it touches - other desserts and the
-     stomach walls (this runs before the engine separates overlapping desserts, so the overlap is the push between them):
-       press   resting contacts flatten it toward them; desserts under others carry their weight and flatten more
-       hit     desserts that bump into each other (or land) kick the spring along the line between them
+     Every dessert carries a squash spring (o._sq: + flattened, - stretched tall), always drawn straight up and down standing on
+     its bottom (squashing along the contact direction looked like being crushed diagonally). Each step looks at what it
+     touches - other desserts and the stomach walls (this runs before the engine separates overlapping desserts, so the overlap
+     is the push between them):
+       press   resting contacts flatten it a little; desserts under others carry their weight and flatten more
+       hit     desserts that bump into each other (or land) kick the spring
        couple  a dessert's wobble spreads into the desserts touching it, so a pile jiggles together
      k is the spring stiffness, c its damping.
        standard  light squash that settles quickly
@@ -39,11 +40,10 @@
   };
   const anim = () => ANIM[activeCharacter.trait] || ANIM.standard;
   const kick = (o, amount) => { o._sqv = (o._sqv || 0) + amount * Math.sqrt(anim().k); };
-  /* gather contacts: o._c = {ax, ay: summed doubled-angle axis, dx, dy: summed push direction (toward what it touches),
-     press: how hard it is squeezed, n: neighbours touching it} */
+  /* gather contacts: o._c = {press: how hard it is squeezed, n: neighbours touching it} */
   function contacts(orbs, a, ch) {
-    for (const o of orbs) o._c = { ax: 0, ay: 0, dx: 0, dy: 0, press: 0, n: [] };
-    const add = (o, ux, uy, w) => { const c = o._c; c.ax += (ux * ux - uy * uy) * w; c.ay += 2 * ux * uy * w; c.dx += ux * w; c.dy += uy * w; c.press += w; };
+    for (const o of orbs) o._c = { press: 0, n: [] };
+    const add = (o, ux, uy, w) => { o._c.press += w; };
     for (let i = 0; i < orbs.length; i++) for (let j = i + 1; j < orbs.length; j++) {
       const u = orbs[i], v = orbs[j], dx = v.x - u.x, dy = v.y - u.y, sum = u.r + v.r + 1.5, d2 = dx * dx + dy * dy;
       if (d2 >= sum * sum) continue;
@@ -52,22 +52,16 @@
       const wu = Math.min(1, overlap * 2) * (ny > .3 ? .6 : ny < -.3 ? 1.4 : 1), wv = Math.min(1, overlap * 2) * (ny > .3 ? 1.4 : ny < -.3 ? .6 : 1);
       add(u, nx, ny, wu * v.r / u.r); add(v, -nx, -ny, wv * u.r / v.r); u._c.n.push(v); v._c.n.push(u);
       const rel = (u.vx - v.vx) * nx + (u.vy - v.vy) * ny; /* closing speed along the contact line */
-      if (rel > 70) { const s = a.hit * Math.min(1, (rel - 40) / 480); kick(u, s * .8); kick(v, s * .8); u._c.hitDir = v._c.hitDir = [nx, ny]; }
+      if (rel > 70) { const s = a.hit * Math.min(1, (rel - 40) / 480); kick(u, s * .8); kick(v, s * .8); }
     }
     const walls = stomachGeometry(MW, MH, ch).walls;
     for (const o of orbs) for (const w of walls) { const d = (o.x - w.x) * w.nx + (o.y - w.y) * w.ny; if (d < o.r + 1.5) add(o, -w.nx, -w.ny, Math.min(1, (o.r + 1.5 - d) / 3) * (w.ny < -.5 ? 1.3 : .7)); }
   }
   function animate(o, dt, a, now) {
-    const c = o._c || { ax: 0, ay: 0, dx: 0, dy: 0, press: 0, n: [] };
+    const c = o._c || { press: 0, n: [] };
     const pv = o._pvy ?? 0;
     if (pv > 110 && o.vy < pv * .45) kick(o, a.hit * Math.min(1, (pv - Math.max(0, o.vy)) / 520)); /* landed hard */
     o._pvy = o.vy;
-    /* squash axis eases toward the contacts (or the latest hit); with nothing touching it drifts back to vertical */
-    let tx = c.ax, ty = c.ay; if (c.hitDir) { tx = c.hitDir[0] ** 2 - c.hitDir[1] ** 2; ty = 2 * c.hitDir[0] * c.hitDir[1]; }
-    const tl = Math.hypot(tx, ty); if (tl > .05) { tx /= tl; ty /= tl; } else { tx = -1; ty = 0; }
-    const ease = Math.min(1, dt * 10); o._ax = (o._ax ?? -1) + (tx - (o._ax ?? -1)) * ease; o._ay = (o._ay ?? 0) + (ty - (o._ay ?? 0)) * ease;
-    /* which side it leans on (pressed from one side keeps that side in place) */
-    const dl = Math.hypot(c.dx, c.dy), lean = Math.min(1, dl / Math.max(1, c.press)); o._lx = dl ? c.dx / dl * lean : 0; o._ly = dl ? c.dy / dl * lean : 0;
     const rest = Math.min(.16, c.press * .045 * a.press) + (a.sag && o.landed ? a.sag : 0) + (a.idle ? a.idle * Math.sin(now * 5.5 + o.id * 1.7) : 0);
     /* wobble spreads into touching neighbours */
     let pull = 0; if (a.couple) for (const v of c.n) pull += ((v._sq || 0) - (o._sq || 0));
@@ -121,11 +115,9 @@
     drawDessert(ctx, o, r) {
       const a = anim(), sq = o._sq || 0, slide = a.stretch && o.landed ? Math.min(.12, Math.abs(o.vx) / 1100) : 0;
       if (reduced() || (Math.abs(sq) < .004 && slide < .004 && !o._rot)) { dessert(ctx, o.x, o.y, r, o.t); return; }
-      /* squash along the contact axis (doubled angle -> angle), keeping the side it leans on in place */
-      const ang = Math.atan2(o._ay ?? 0, o._ax ?? -1) / 2, lx = o._lx ?? 0, ly = o._ly ?? 0;
-      ctx.save(); ctx.translate(o.x + lx * r * sq, o.y + ly * r * sq);
-      ctx.rotate(ang); ctx.scale(1 - sq, 1 + sq * .85); ctx.rotate(-ang);
-      if (slide) ctx.scale(1 + slide, 1 / (1 + slide));
+      /* squash straight up and down, standing on its bottom (a squash along the contact direction looked like being crushed diagonally) */
+      let sx = 1 + sq * .85, sy = 1 - sq; if (slide) { sx *= 1 + slide; sy /= 1 + slide; }
+      ctx.save(); ctx.translate(o.x, o.y + r * (1 - sy)); ctx.scale(sx, sy);
       if (o._rot) ctx.rotate(o._rot);
       dessert(ctx, 0, 0, r, o.t); ctx.restore();
     },
