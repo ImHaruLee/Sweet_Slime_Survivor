@@ -139,9 +139,9 @@ const campaign=(()=>{
  }
  function drawRelicMarkers(ctx,x,y,w,h){for(const q of relicChests){const xx=x+q.x/WORLD_W*w,yy=y+q.y/WORLD_H*h;ctx.save();ctx.fillStyle='#e6b2ff';ctx.strokeStyle='#ffe18a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,yy-4);ctx.lineTo(xx+4,yy);ctx.lineTo(xx,yy+4);ctx.lineTo(xx-4,yy);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}}
  function renderWorld(ctx){for(const q of hazards){ctx.save();ctx.fillStyle='#ed58684d';ctx.strokeStyle='#b72f4d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(q.x,q.y,q.r*Math.max(0,1-q.left/q.life),0,Math.PI*2);ctx.stroke();ctx.restore();}if(boss){ctx.save();if(boss.enter>0){const f=boss.enter/BOSS_DROP;ctx.fillStyle='rgba(70,30,60,'+(.45-.3*f)+')';ctx.beginPath();ctx.ellipse(boss.x,boss.y+boss.r*.75,boss.r*(1.1-.6*f),boss.r*(.32-.18*f),0,0,Math.PI*2);ctx.fill();}else{ctx.strokeStyle='#ffe17d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(boss.x,boss.y,boss.r+5,0,Math.PI*2);ctx.stroke();}ctx.restore();}}
- function drawBoss(ctx,e){
+ function drawBoss(ctx,e,customArt=false){
   ctx.save();ctx.translate(e.x,e.y-(e.lift||0));const r=e.r;
-  ctx.strokeStyle='#ffe17d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r+8,0,Math.PI*2);ctx.stroke();
+  if(!customArt){ctx.strokeStyle='#ffe17d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r+8,0,Math.PI*2);ctx.stroke();
   // All bosses retain the same round slime body. Distinct dessert accessories sit on its head.
   ctx.strokeStyle='#754258';ctx.lineWidth=2;
   if(e.id==='puddingTitan'){
@@ -157,9 +157,13 @@ const campaign=(()=>{
    ctx.fillStyle='#ffdf89';ctx.beginPath();ctx.moveTo(-r*.66,-r*.82);ctx.lineTo(-r*.85,-r*1.43);ctx.lineTo(-r*.3,-r*1.18);ctx.lineTo(0,-r*1.65);ctx.lineTo(r*.3,-r*1.18);ctx.lineTo(r*.85,-r*1.43);ctx.lineTo(r*.66,-r*.82);ctx.closePath();ctx.fill();ctx.stroke();
    ctx.font='bold '+Math.round(r*.56)+'px system-ui';ctx.textAlign='center';ctx.fillText(e.icon,0,-r*.5);
   }
+  }
   ctx.textAlign='center';
-  ctx.font='bold 17px system-ui';ctx.lineWidth=5;ctx.strokeStyle='#432638';ctx.fillStyle='#fff2bb';ctx.strokeText(e.name,0,-r*1.85);ctx.fillText(e.name,0,-r*1.85);
-  if(e.final&&e.hp<=e.max*.5){ctx.font='bold 12px system-ui';ctx.strokeText('격노',0,r+24);ctx.fillStyle='#ff81a8';ctx.fillText('격노',0,r+24);}
+  // Put labels and local HP below the body, not over its tall headpiece. The top HUD remains unchanged.
+  const labelY=customArt?r*1.06:-r*1.85;
+  ctx.font='bold 17px system-ui';ctx.lineWidth=5;ctx.strokeStyle='#432638';ctx.fillStyle='#fff2bb';ctx.strokeText(e.name,0,labelY);ctx.fillText(e.name,0,labelY);
+  if(customArt){ctx.fillStyle='#20232d';ctx.fillRect(-r,labelY+7,r*2,5);ctx.fillStyle='#f8a097';ctx.fillRect(-r,labelY+7,r*2*Math.max(0,e.hp/e.max),5);}
+  if(e.final&&e.hp<=e.max*.5){ctx.font='bold 12px system-ui';ctx.strokeText('격노',0,customArt?labelY+27:r+24);ctx.fillStyle='#ff81a8';ctx.fillText('격노',0,customArt?labelY+27:r+24);}
   ctx.restore();
  }
  function drawProjectiles(ctx){
