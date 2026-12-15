@@ -312,9 +312,12 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
   #sssStage .sss-side .skill-chip{width:46px;height:46px}
   #sssStage .sss-side .relic-bar{grid-area:relic;flex-direction:column;align-items:center;justify-content:center;flex-wrap:nowrap}
   #sssStage .relic-bar small{margin:0}
+  /* the battle panel is narrow here: level-up / relic cards cover the whole screen instead of squeezing into it */
+  #sssStage .overlay.level-overlay{position:fixed;inset:0;z-index:15}
 }
-/* phone upright: battle on top full width; stomach and info side by side underneath */
-@container sss (max-aspect-ratio: 3/4){
+/* phone upright (3:4 and taller, or a narrow near-square window under 900 wide where the 4:3 side-by-side layout squeezes the battle view):
+   battle on top full width; stomach and info side by side underneath */
+@container sss (max-aspect-ratio: 3/4) or ((max-aspect-ratio: 1/1) and (max-width: 900px)){
   #sssStage #gameRoot,#sssStage.sss-compact #gameRoot{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:60px 56px 62px minmax(0,1.15fr) minmax(0,1fr);
     grid-template-areas:"xp xp" "tools tools" "stats stats" "battle battle" "stomach side";gap:10px 12px;padding:12px 12px 16px}
   #sssStage .sss-side,#sssStage.sss-compact .sss-side{display:flex;flex-direction:column;gap:10px;padding:12px}
@@ -339,7 +342,7 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
    1 battle view, 2 stomach + queue, 3 HP, 4 EXP/level, 5 owned skills, 6 time/boss, 7 run stats, 8 relics, 9 slime art, 10 labels and help text.
    Low ranks give way first: the battle labels float over the field, the stomach help text goes (menu -> 게임 방법 has it),
    the slime art only takes the room the skills leave, and the tutorial bubble covers the boss/stat rows instead of the field (tutorial.js). */
-@container sss (max-aspect-ratio: 3/4){
+@container sss (max-aspect-ratio: 3/4) or ((max-aspect-ratio: 1/1) and (max-width: 900px)){
   #sssStage #gameRoot{--tut-dock:1}
   /* phone-shaped window: always show the virtual joystick (it also works with a mouse drag), not only after a touch is detected */
   #sssStage .joystick{display:block}
@@ -363,7 +366,7 @@ body{background:#ffd9e8;color:var(--ink,#5b3152);font-family:Jua,system-ui,sans-
 }
 /* phone upright on a short screen (most phones, at the smallest UI scale): slimmer top rows, the field and the stomach split the rest evenly,
    and the stomach's queue chip and spit button share one row (its name ribbon goes) so the jar gets the height */
-@container sss (max-aspect-ratio: 3/4) and (max-height: 1150px){
+@container sss ((max-aspect-ratio: 3/4) or ((max-aspect-ratio: 1/1) and (max-width: 900px))) and (max-height: 1150px){
   #sssStage #gameRoot,#sssStage.sss-compact #gameRoot{grid-template-rows:52px 48px 54px minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:10px 10px 12px}
   #sssStage .xp-level{height:52px;width:72px}
   #sssStage .xp-level-head{height:17px;line-height:18px;font-size:11px}
@@ -602,11 +605,25 @@ body.touch-ui #sssStage .choice-key{display:none}
 #sssStage .overlay.level-overlay>#choices::-webkit-scrollbar{display:none}
 #sssStage.sss-compact .overlay.level-overlay{gap:10px}
 #sssStage.sss-compact .overlay.level-overlay>#choices{gap:14px;padding:6px 12px 10px}
-@container sss (max-aspect-ratio: 3/4){
+@container sss (max-aspect-ratio: 3/4) or ((max-aspect-ratio: 1/1) and (max-width: 900px)){
   #sssStage .overlay.level-overlay{padding-left:24px;padding-right:24px}
   #sssStage .overlay.level-overlay>#choices{gap:14px}
   /* upright cards: a little tighter inside so three fit on a phone screen */
   #sssStage .overlay.level-overlay .choice-card .choice-row{padding-bottom:12px;row-gap:4px}
   #sssStage .overlay.level-overlay .choice-card .choice-meta{gap:5px;margin-top:4px}
   #sssStage .overlay.level-overlay .choice-card .choice-combo{padding:5px 9px;line-height:1.4}
+}
+/* short upright screens (a near-square window or a phone with browser bars): smaller card text and icon so three cards still fit */
+@container sss ((max-aspect-ratio: 3/4) or ((max-aspect-ratio: 1/1) and (max-width: 900px))) and (max-height: 900px){
+  #sssStage .overlay.level-overlay{gap:10px;padding-top:16px;padding-bottom:14px}
+  #sssStage .overlay.level-overlay>h2{font-size:40px}
+  #sssStage .overlay.level-overlay>p.level-info{gap:6px}
+  #sssStage .overlay.level-overlay>#choices{gap:10px;padding:6px 14px 10px}
+  #sssStage .overlay.level-overlay .choice-rarity{padding:4px 12px 5px 14px;font-size:14px}
+  #sssStage .overlay.level-overlay .choice-card .choice-icon{width:50px;height:50px;font-size:27px;margin:4px 0 4px 4px}
+  #sssStage .overlay.level-overlay .choice-card .choice-meta strong{font-size:19px}
+  #sssStage .overlay.level-overlay .choice-status{font-size:13px;padding:1px 11px}
+  #sssStage .overlay.level-overlay .choice-card .choice-meta small{font-size:13px;line-height:1.4}
+  #sssStage .overlay.level-overlay .choice-card .choice-combo{font-size:11.5px;padding:4px 8px}
+  #sssStage .overlay.level-overlay .choice-card .choice-row{padding-bottom:9px}
 }
