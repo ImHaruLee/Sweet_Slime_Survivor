@@ -12,14 +12,16 @@ const CHARACTERS = [
     "h": 100,
     "skill": "🍬 설탕탄",
     "shape": "표준형 위장",
-    "desc": "특별한 위장을 가진 배고픈 떠돌이. 전투와 합체를 균형 있게 즐길 수 있습니다.",
+    "desc": "특별한 위장을 가진 배고픈 떠돌이. 위장 물리가 기준값이라 전투와 합체를 균형 있게 즐길 수 있습니다.",
     "playable": true,
     "start": "bolt",
     "bounce": 0.13,
     "wall": 0.3,
     "restitution": 0.52,
     "heal": 0,
-    "geometry": "rect"
+    "geometry": "rect",
+    "traitName": "기준 위장",
+    "trait": "standard"
   },
   {
     "id": "pudding",
@@ -33,14 +35,17 @@ const CHARACTERS = [
     "h": 90,
     "skill": "🍮 캐러멜 파동",
     "shape": "넓고 얕은 위장",
-    "desc": "좌우로 넓게 디저트를 배치하는 대식가. 이동은 느리고 높이 관리가 중요합니다.",
+    "desc": "좌우로 넓게 디저트를 배치하는 대식가. 말랑한 위장이라 디저트가 잘 미끄러지지 않고 놓은 자리에 머물며, 도넛 이상 합체가 나면 위장이 출렁여 주변 디저트가 흔들립니다. 이동은 느립니다.",
     "playable": true,
     "start": "nova",
-    "bounce": 0.13,
-    "wall": 0.3,
-    "restitution": 0.52,
+    "bounce": 0.1,
+    "wall": 0.24,
+    "restitution": 0.42,
     "heal": 0,
-    "geometry": "rect"
+    "geometry": "rect",
+    "traitName": "말랑 출렁",
+    "trait": "jiggle",
+    "slide": 0.8
   },
   {
     "id": "mint",
@@ -54,14 +59,19 @@ const CHARACTERS = [
     "h": 120,
     "skill": "⚡ 번개",
     "shape": "좁고 깊은 위장",
-    "desc": "빠르게 필드를 탐험하는 수집가. 좁은 공간에서 세로로 합체를 노립니다.",
+    "desc": "빠르게 필드를 탐험하는 수집가. 시원하고 매끄러운 위장이라 디저트가 빨리 떨어지고 잘 미끄러져 빈틈을 찾아 들어가며, 연쇄 합체가 더 빨리 이어집니다.",
     "playable": true,
     "start": "lightning",
     "bounce": 0.13,
     "wall": 0.3,
     "restitution": 0.52,
     "heal": 0,
-    "geometry": "rect"
+    "geometry": "rect",
+    "traitName": "시원한 미끄럼",
+    "trait": "slick",
+    "slide": 0.92,
+    "gravity": 920,
+    "chainDelay": 0.65
   },
   {
     "id": "berry",
@@ -75,14 +85,17 @@ const CHARACTERS = [
     "h": 100,
     "skill": "🍓 딸기 시럽",
     "shape": "둥근 주머니형 위장",
-    "desc": "곡면을 따라 디저트가 중앙으로 모입니다. 홀케이크 2개 최종 합체로 자동 소화할 때 경험치의 12%만큼 체력을 회복합니다.",
+    "desc": "시럽처럼 끈적한 위장이라 디저트가 덜 튀고, 바닥에 고인 시럽이 디저트를 가운데로 살살 모읍니다. 홀케이크 2개 최종 합체로 자동 소화할 때 경험치의 12%만큼 체력을 회복합니다.",
     "playable": true,
     "start": "syrup",
-    "bounce": 0.13,
-    "wall": 0.3,
-    "restitution": 0.52,
+    "bounce": 0.08,
+    "wall": 0.2,
+    "restitution": 0.38,
     "heal": 0.12,
-    "geometry": "pouch"
+    "geometry": "pouch",
+    "traitName": "시럽 점성",
+    "trait": "syrup",
+    "syrupPull": 0.5
   },
   {
     "id": "choco",
@@ -96,14 +109,17 @@ const CHARACTERS = [
     "h": 90,
     "skill": "🍪 회전 쿠키",
     "shape": "작고 각진 위장",
-    "desc": "좁고 얕은 위장에 모서리를 깎은 단단한 형태. 반발력이 낮고 체력이 높습니다.",
+    "desc": "모서리를 깎은 작고 단단한 위장. 디저트가 묵직하게 떨어져 거의 튀지 않고 차곡차곡 쌓입니다. 체력이 높습니다.",
     "playable": true,
     "start": "orbit",
-    "bounce": 0.08,
-    "wall": 0.18,
-    "restitution": 0.52,
+    "bounce": 0.05,
+    "wall": 0.12,
+    "restitution": 0.3,
     "heal": 0,
-    "geometry": "chamfer"
+    "geometry": "chamfer",
+    "traitName": "단단하고 묵직함",
+    "trait": "solid",
+    "gravity": 920
   },
   {
     "id": "soda",
@@ -117,14 +133,17 @@ const CHARACTERS = [
     "h": 100,
     "skill": "🧇 웨하스 부메랑",
     "shape": "위가 넓고 아래가 좁은 위장",
-    "desc": "경사진 곡면 벽과 높은 반발력으로 디저트가 통통 튑니다. 중앙으로 모이는 움직임을 활용하세요.",
+    "desc": "경사진 벽과 높은 반발력으로 디저트가 통통 튀고 살짝 둥실합니다. 3~4초마다 탄산이 보글 터져 아래쪽 디저트가 위로 톡 튀어 올라 뜻밖의 합체가 일어납니다.",
     "playable": true,
     "start": "wafer",
     "bounce": 0.38,
     "wall": 0.65,
     "restitution": 0.68,
     "heal": 0,
-    "geometry": "funnel"
+    "geometry": "funnel",
+    "traitName": "탄산 기포",
+    "trait": "fizz",
+    "gravity": 680
   }
 ];
 let activeCharacter=CHARACTERS[0];

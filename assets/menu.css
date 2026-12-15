@@ -71,6 +71,8 @@
 #sssStage .v15-stomach{grid-area:stomach;align-self:start;--stom-h:max(150px,min(40cqh,16cqw,400px));width:calc(var(--stom-h)*445/680 + 28px);display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:12px 14px 10px;border:0;border-radius:20px;background:var(--pink-l);text-align:center}
 #sssStage #v15StomachArt svg{display:block;height:var(--stom-h);width:auto}
 #sssStage .v15-stomach b{display:inline-block;padding:2px 12px;border-radius:999px;background:#fff;color:var(--rose-d);font-size:clamp(14px,1.05cqw,18px);font-weight:400;white-space:nowrap}
+#sssStage .v15-stomach small{display:table;margin:5px auto 0;padding:1px 10px;border-radius:999px;background:#fff;color:var(--mint-d);font-size:clamp(12px,.95cqw,16px);line-height:1.35;word-break:keep-all}
+#sssStage .v15-stomach small:empty{display:none}
 #sssStage .v15-actions{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:clamp(16px,2.2cqh,30px)}
 #sssStage .v15-note{display:none}
 

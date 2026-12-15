@@ -36,7 +36,7 @@
     
     
     get('v15StomachArt').innerHTML=stomach(ch);
-    get('v15StomachName').textContent=ch.shape;
+    get('v15StomachName').textContent=ch.shape;get('v15StomachTrait').textContent=ch.traitName?'✨ '+ch.traitName:'';
     get('v15Skill').textContent='시작 스킬 · '+ch.skill;
     get('v15PreviewNote').textContent=progress.unlocked(ch.id)?'위장 특성과 기본 능력치는 한 판 동안 고정됩니다.':'해금 조건: '+UNLOCKS[ch.id].label;
     get('v15Play').disabled=!progress.unlocked(ch.id);
@@ -68,7 +68,7 @@
   const enemyNames=['소형 슬라임','중형 슬라임','대형 슬라임','민트 슬라임','초콜릿 슬라임','왕관 슬라임','흑초콜릿 수호자','극지 민트 추격자','왕실 케이크 군집'];
   const dessertIcons=['🍬','🍪','🍩','🧁','🍰','🎂'];
   function entries(tab){
-    if(tab==='character')return CHARACTERS.map(c=>({id:c.id,icon:c.emoji,name:c.name,desc:c.shape+' · '+c.skill+' · '+UNLOCKS[c.id].label,seen:progress.unlocked(c.id)}));
+    if(tab==='character')return CHARACTERS.map(c=>({id:c.id,icon:c.emoji,name:c.name,desc:c.shape+(c.traitName?' (' +c.traitName+')':'')+' · '+c.skill+' · '+UNLOCKS[c.id].label,seen:progress.unlocked(c.id)}));
     if(tab==='dessert')return names.map((n,i)=>({id:i,icon:dessertIcons[i],name:(i+1)+'단계 · '+n,desc:i===5?'위장 홀케이크 2개 합체 시 자동 소화 · 486 XP':'합체 재료 · 직접 소화 불가'}));
     if(tab==='skill')return Object.entries(skills).filter(([id,r])=>!r.fusion).map(([id,r])=>({id,icon:r.icon,name:r.name,desc:r.desc+' · 최대 Lv.5'}));
     if(tab==='evolution')return fusionRecipes.map(e=>({id:e.id,icon:skills[e.id].icon,name:e.name,desc:skills[e.a].name+' Lv.5 + '+skills[e.b].name+' Lv.5 → 합성 Lv.1 (최대 Lv.5) · '+e.desc}));
