@@ -104,18 +104,21 @@
 #sssStage.sss-compact #v15Title .logo{font-size:clamp(46px,11cqh,80px)}
 #sssStage.sss-compact .v15-title-grid p{font-size:15px;padding:10px 16px}
 #sssStage.sss-compact .title-buttons .pill{font-size:21px}
-#sssStage.sss-compact .v15-select-head{margin:4px 0 10px}
-#sssStage.sss-compact .v15-select-head h2{font-size:28px;margin-top:4px}
-#sssStage.sss-compact .v15-roster{grid-auto-rows:minmax(120px,1fr)}
-#sssStage.sss-compact .v15-character small{display:none}
-#sssStage.sss-compact .v15-profile{padding:12px 14px}
-#sssStage.sss-compact .v15-stomach{--stom-h:clamp(90px,calc(100cqh - 360px),220px)}
-#sssStage.sss-compact .v15-profile p{font-size:14px;margin-top:8px;min-height:0}
-#sssStage.sss-compact .v15-profile h3{font-size:24px}
-#sssStage.sss-compact #v15Portrait{width:64px}
-#sssStage.sss-compact .v15-profile dd{font-size:22px}
-#sssStage.sss-compact .v15-actions{margin-top:10px}
-#sssStage.sss-compact .pill-big{font-size:22px}
+/* Slime select: no on/off "compact" jump. Each size eases from its short-screen value (screen height 700 and below) up to its
+   normal value as the screen gets taller (about 760-860), using  max(short, min(normal, short + (100cqh - 700px) * rate)).
+   Only the unlock note on the slime cards still switches, and only below a 700 high screen, when the cards are already small. */
+#sssStage .v15-select-head{margin:max(4px,min(clamp(10px,1.6cqh,24px),calc(4px + (100cqh - 700px) * .1))) 0 max(10px,min(clamp(14px,2cqh,28px),calc(10px + (100cqh - 700px) * .08)))}
+#sssStage .v15-select-head h2{font-size:max(28px,min(clamp(30px,2.6cqw,48px),calc(28px + (100cqh - 700px) * .12)));margin-top:max(4px,min(8px,calc(4px + (100cqh - 700px) * .05)))}
+#sssStage .v15-roster{grid-auto-rows:minmax(max(120px,min(150px,calc(120px + (100cqh - 700px) * .3))),1fr)}
+@container sss (max-height: 700px){#sssStage .v15-character small{display:none}}
+#sssStage .v15-profile{padding:max(12px,min(clamp(16px,1.6cqw,28px),calc(12px + (100cqh - 700px) * .1)))}
+#sssStage .v15-stomach{--stom-h:max(120px,min(40cqh,16cqw,400px,calc(150px + (100cqh - 700px) * 1.4)))}
+#sssStage .v15-profile p{font-size:max(14px,min(clamp(15px,1.2cqw,21px),calc(14px + (100cqh - 700px) * .05)));margin-top:max(8px,min(14px,calc(8px + (100cqh - 700px) * .06)));min-height:0}
+#sssStage .v15-profile h3{font-size:max(24px,min(clamp(26px,2.1cqw,38px),calc(24px + (100cqh - 700px) * .1)))}
+#sssStage #v15Portrait{width:max(64px,min(clamp(84px,7.5cqw,140px),calc(64px + (100cqh - 700px) * .5)))}
+#sssStage .v15-profile dd{font-size:max(22px,min(clamp(26px,2.2cqw,40px),calc(22px + (100cqh - 700px) * .12)))}
+#sssStage .v15-actions{margin-top:max(10px,min(clamp(16px,2.2cqh,30px),calc(10px + (100cqh - 700px) * .1)))}
+#sssStage #v15Menu .pill-big{font-size:max(22px,min(28px,calc(22px + (100cqh - 700px) * .06)))}
 
 /* ---------- square / tall windows: stacked ---------- */
 @container sss (max-aspect-ratio: 6/5){
