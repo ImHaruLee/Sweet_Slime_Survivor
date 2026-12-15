@@ -630,8 +630,22 @@ body.touch-ui #sssStage .choice-key{display:none}
   #sssStage .overlay.level-overlay .choice-card .choice-row{padding-bottom:9px}
 }
 
-/* Four boss relic slots without stealing the combat panel width. */
-#sssStage .relic-bar #relicSlots{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:6px;min-width:0}
-#sssStage .relic-slot{width:40px;height:40px;font-size:21px}
-#sssStage.sss-compact .relic-slot{width:32px;height:32px;font-size:17px}
-@container sss (max-aspect-ratio: 3/4){#sssStage .relic-bar #relicSlots{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#sssStage .relic-slot,#sssStage.sss-compact .relic-slot{width:clamp(25px,4cqw,34px);height:clamp(25px,4cqw,34px);font-size:17px}}
+/* Keep the skip action visible below the scrollable relic cards. */
+#sssStage #relicSkip{flex:none;position:relative;z-index:1;min-height:36px;padding:6px 24px;font-size:16px}
+#sssStage #relicSkip[hidden]{display:none!important}
+#sssStage.sss-compact #relicSkip{min-height:32px;font-size:14px;padding:4px 20px}
+#sssStage .choice-card:disabled{opacity:.55;cursor:not-allowed;transform:none;animation:none;filter:saturate(.7);pointer-events:none}
+
+/* Full-viewport finale, independent of battle-panel dimensions. */
+#endingScreen[hidden]{display:none!important}
+#endingScreen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;overflow:auto;padding:clamp(8px,2vw,24px);background:radial-gradient(ellipse at 50% 20%,#fff7df,#f7d8e9 70%);color:#75465f;overscroll-behavior:contain}
+#endingScreen .ending-card{width:min(880px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.2vh,12px);text-align:center;margin:auto;padding:clamp(6px,1.5vw,18px);min-height:0}
+#endingScreen .ending-kicker{flex:none;font-size:clamp(11px,1.6vw,16px);color:#aa7954;letter-spacing:.12em;font-weight:bold}
+#endingScreen h2{margin:0;flex:none;font-size:clamp(26px,4.4vw,52px);line-height:1.05;color:#cd6498;text-shadow:0 2px #fff}
+#endingScene{width:min(100%,calc(57vh * 680 / 420));min-height:0;flex:none;border:3px solid #fff;border-radius:22px;overflow:hidden;box-shadow:0 3px 0 #e3a9c4,0 8px 22px #ba779326}
+#endingScene svg{width:100%;height:auto;display:block}
+#endingScreen p{margin:0;flex:none;line-height:1.35;font-size:clamp(12px,2vw,17px);max-width:100%;overflow-wrap:anywhere}
+#endingStats{padding:6px 14px;background:#ffffffbc;border-radius:14px;border:1px solid #e8b8d0;font-variant-numeric:tabular-nums}
+#endingScreen .ending-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;flex:none;padding-bottom:5px}
+#endingScreen .ending-actions button{min-height:38px;font-size:clamp(13px,2vw,19px);padding:6px 18px}
+@media(max-height:500px) and (orientation:landscape){#endingScreen .ending-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:6px 18px;align-items:center;text-align:center;max-height:none}#endingScene{grid-column:1;grid-row:1/6;width:100%}#endingScreen .ending-kicker,#endingScreen h2,#endingMessage,#endingStats,#endingScreen .ending-actions{grid-column:2}#endingScreen h2{font-size:clamp(23px,3.3vw,34px)}}

@@ -45,9 +45,9 @@
     for (const o of orbs) o._c = { press: 0, n: [] };
     const add = (o, ux, uy, w) => { o._c.press += w; };
     for (let i = 0; i < orbs.length; i++) for (let j = i + 1; j < orbs.length; j++) {
-      const u = orbs[i], v = orbs[j], dx = v.x - u.x, dy = v.y - u.y, sum = u.r + v.r + 1.5, d2 = dx * dx + dy * dy;
-      if (d2 >= sum * sum) continue;
-      const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d, overlap = (sum - d) / Math.min(u.r, v.r);
+      const u = orbs[i], v = orbs[j], hit = dessertContact(u,v,1.5);
+      if (!hit) continue;
+      const {nx,ny,depth}=hit, overlap=(depth+1.5)/Math.min(u.r,v.r);
       /* the lower one carries the upper one's weight */
       const wu = Math.min(1, overlap * 2) * (ny > .3 ? .6 : ny < -.3 ? 1.4 : 1), wv = Math.min(1, overlap * 2) * (ny > .3 ? 1.4 : ny < -.3 ? .6 : 1);
       add(u, nx, ny, wu * v.r / u.r); add(v, -nx, -ny, wv * u.r / v.r); u._c.n.push(v); v._c.n.push(u);
@@ -55,7 +55,7 @@
       if (rel > 70) { const s = a.hit * Math.min(1, (rel - 40) / 480); kick(u, s * .8); kick(v, s * .8); }
     }
     const walls = stomachGeometry(MW, MH, ch).walls;
-    for (const o of orbs) for (const w of walls) { const d = (o.x - w.x) * w.nx + (o.y - w.y) * w.ny; if (d < o.r + 1.5) add(o, -w.nx, -w.ny, Math.min(1, (o.r + 1.5 - d) / 3) * (w.ny < -.5 ? 1.3 : .7)); }
+    for (const o of orbs) for (const w of walls) { const d = (o.x - w.x) * w.nx + (o.y - w.y) * w.ny; const reach=dessertSupport(o,w.nx,w.ny); if (d < reach + 1.5) add(o, -w.nx, -w.ny, Math.min(1, (reach + 1.5 - d) / 3) * (w.ny < -.5 ? 1.3 : .7)); }
   }
   function animate(o, dt, a, now) {
     const c = o._c || { press: 0, n: [] };
@@ -75,7 +75,7 @@
   }
   function fizz(orbs, g) {
     /* only desserts that sit well below the danger line, so a kick can never push one into it */
-    const low = orbs.filter(o => o.landed && o.y - o.r > g.line + 95).sort((a, b) => b.y - a.y);
+    const low = orbs.filter(o => o.landed && dessertTop(o) > g.line + 95).sort((a, b) => b.y - a.y);
     const picks = low.slice(0, Math.max(1, Math.ceil(low.length / 2))).sort(() => Math.random() - .5).slice(0, 3);
     for (const o of picks) {
       o.vy -= rnd(190, 250); o.vx += rnd(-50, 50); kick(o, -.2); /* popped up: stretch tall */
@@ -108,18 +108,15 @@
       }
       for (let i = sparks.length - 1; i >= 0; i--) if ((sparks[i].age += dt) > sparks[i].life) sparks.splice(i, 1);
       const a = anim(), now = performance.now() / 1000;
-      if (!reduced()) contacts(orbs, a, ch);
-      for (const o of orbs) animate(o, dt, a, now);
+      contacts(orbs, a, ch);
+      for (const o of orbs) { animate(o, dt, a, now); refreshDessertShape(o,ch); }
     },
-    /* draw one dessert with its squash (kept standing on its bottom), slide stretch and roll */
-    drawDessert(ctx, o, r) {
-      const a = anim(), sq = o._sq || 0, slide = a.stretch && o.landed ? Math.min(.12, Math.abs(o.vx) / 1100) : 0;
-      if (reduced() || (Math.abs(sq) < .004 && slide < .004 && !o._rot)) { dessert(ctx, o.x, o.y, r, o.t); return; }
-      /* squash straight up and down, standing on its bottom (a squash along the contact direction looked like being crushed diagonally) */
-      let sx = 1 + sq * .85, sy = 1 - sq; if (slide) { sx *= 1 + slide; sy /= 1 + slide; }
-      ctx.save(); ctx.translate(o.x, o.y + r * (1 - sy)); ctx.scale(sx, sy);
-      if (o._rot) ctx.rotate(o._rot);
-      dessert(ctx, 0, 0, r, o.t); ctx.restore();
+    /* Draw precisely the ellipse used for collisions. Reduced motion only hides decorative rotation/particles. */
+    drawDessert(ctx, o) {
+      const sx=dessertRX(o)/o.r,sy=dessertRY(o)/o.r,rot=reduced()?0:(o._rot||0);
+      if(sx===1&&sy===1&&!rot){dessert(ctx,o.x,o.y,o.r,o.t);return;}
+      ctx.save();ctx.translate(o.x,o.y);ctx.scale(sx,sy);if(rot)ctx.rotate(rot);
+      dessert(ctx,0,0,o.r,o.t);ctx.restore();
     },
     merged(t, x, y, orbs) {
       if (activeCharacter.trait !== 'jiggle' || t < 2) return; /* t: 2 donut ... 5 whole cake */
