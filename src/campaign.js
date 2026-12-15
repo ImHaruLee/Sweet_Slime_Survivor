@@ -82,7 +82,7 @@ const campaign=(()=>{
  }
  function tick(dt){
   if(!boss&&next<BOSS_SCHEDULE.length&&cheerT<=0){
-   if(warned!==next&&kills>=BOSS_SCHEDULE[next].atKills){warned=next;warnLeft=BOSS_WARN;warn(BOSS_SCHEDULE[next]);}
+   if(warned!==next&&kills>=BOSS_SCHEDULE[next].atKills){warned=next;warnLeft=BOSS_WARN;if(typeof bossArt!=='undefined')bossArt.prepare(BOSS_SCHEDULE[next].id);warn(BOSS_SCHEDULE[next]);}
    else if(warned===next){warnLeft=Math.max(0,warnLeft-dt);if(warnLeft<=0)spawnBoss(BOSS_SCHEDULE[next++]);}
   }
   if(boss&&boss.enter>0){boss.enter-=dt;const u=1-Math.max(0,boss.enter/BOSS_DROP);boss.lift=BOSS_LIFT*(1-u*u);/* falls from rest and speeds up into the landing */boss.speed=0;if(boss.enter<=0)land(boss);}
