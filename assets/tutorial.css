@@ -42,7 +42,10 @@
 #sssStage.sss-compact .howto-text p{font-size:18px;line-height:1.5}
 
 /* ---------- tutorial bubble on the battle view ---------- */
-#sssStage .tut-bubble.docked{z-index:7;padding:9px 16px 11px}
+/* docked over the top rows on phones: fully opaque with a bold rose ring so it reads as the thing to look at */
+#sssStage .tut-bubble.docked{z-index:7;display:flex;flex-direction:column;justify-content:center;padding:9px 16px 11px;background:linear-gradient(#fffdfb,#fff1f7);box-shadow:0 0 0 3.5px var(--rose),0 6px 0 3px var(--rose-d),0 16px 26px -10px #7b2f5f99}
+#sssStage .tut-bubble.docked[hidden]{display:none}
+#sssStage .tut-bubble.docked .tut-next{align-self:flex-start}
 #sssStage.sss-portrait-screen .tut-bubble.docked .tut-title{font-size:24px}
 #sssStage.sss-portrait-screen .tut-bubble.docked .tut-text{font-size:21px;margin-top:4px;line-height:1.45}
 #sssStage .tut-bubble{position:absolute;z-index:6;top:12px;left:50%;width:min(660px,calc(100% - 24px));padding:12px 18px 14px;border:4px solid #fff;border-radius:20px;background:#fffdfbf5;box-shadow:0 0 0 2.5px var(--ring),0 5px 0 2px var(--ring-d),0 14px 26px -12px #7b2f5f80;color:var(--ink);transform:translateX(-50%);pointer-events:auto}

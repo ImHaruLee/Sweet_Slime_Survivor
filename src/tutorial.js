@@ -176,17 +176,19 @@
   function stop() { active = false; clearTimeout(advancing); advancing = 0; bubble.hidden = true; setFocus(null); }
   function finish() { markDone(); stop(); }
   function syncBubble() { bubble.hidden = !active || state !== 'run'; if (focused) focused.classList.toggle('tut-focus', !bubble.hidden); if (!bubble.hidden) dockBubble(); }
-  /* Phone upright (ui.css sets --tut-dock:1): the bubble covers the boss/stat rows instead of the battle view, so the field and stomach stay visible.
-     The EXP row above and the menu button stay uncovered. Elsewhere it sits at the top of the battle view. */
+  /* Phone upright (ui.css sets --tut-dock:1): the bubble covers the whole boss/menu and stat rows (full width, at least down to the
+     battle view) instead of the battle view, so the field and stomach stay visible and nothing peeks out from behind it.
+     The EXP row above stays uncovered for the level-up step. Elsewhere it sits at the top of the battle view. */
   const arena = get('battle').parentElement, root = get('gameRoot');
   function dockBubble() {
-    const tools = panel('.campaign-strip') || panel('.sss-tools'), dock = !!tools && getComputedStyle(root).getPropertyValue('--tut-dock').trim() === '1';
+    const tools = panel('.sss-tools'), stats = panel('.sss-stats'), dock = !!tools && getComputedStyle(root).getPropertyValue('--tut-dock').trim() === '1';
     const home = dock ? root : arena;
     if (bubble.parentElement !== home) home.append(bubble);
     bubble.classList.toggle('docked', dock);
     bubble.style.top = dock ? tools.offsetTop + 'px' : '';
     bubble.style.left = dock ? tools.offsetLeft + tools.offsetWidth / 2 + 'px' : '';
     bubble.style.width = dock ? tools.offsetWidth + 'px' : '';
+    bubble.style.minHeight = dock && stats ? stats.offsetTop + stats.offsetHeight - tools.offsetTop + 'px' : '';
   }
   addEventListener('resize', () => { if (!bubble.hidden) dockBubble(); });
   addEventListener('orientationchange', () => setTimeout(() => { if (!bubble.hidden) dockBubble(); }, 300));
