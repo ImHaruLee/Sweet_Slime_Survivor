@@ -65,7 +65,7 @@ const campaign=(()=>{
  function tick(dt){
   if(!boss&&next<BOSS_SCHEDULE.length&&warned<next&&elapsed>=BOSS_SCHEDULE[next].at-BOSS_WARN){warned=next;warn(BOSS_SCHEDULE[next]);}
   if(!boss&&next<BOSS_SCHEDULE.length&&elapsed>=BOSS_SCHEDULE[next].at){spawnBoss(BOSS_SCHEDULE[next++]);}
-  if(boss&&boss.enter>0){boss.enter-=dt;const f=Math.max(0,boss.enter/BOSS_DROP);boss.lift=BOSS_LIFT*f*f;boss.speed=0;if(boss.enter<=0)land(boss);}
+  if(boss&&boss.enter>0){boss.enter-=dt;const u=1-Math.max(0,boss.enter/BOSS_DROP);boss.lift=BOSS_LIFT*(1-u*u);/* falls from rest and speeds up into the landing */boss.speed=0;if(boss.enter<=0)land(boss);}
   else if(boss&&boss.hp>0){
    if(dist(boss.x-p.x,boss.y-p.y)>650&&!bossVisible(boss,60))leash(boss);
    boss.volleyTimer-=dt;if(boss.volleyTimer<=0){queueVolley(boss);boss.volleyTimer=boss.final&&boss.hp<=boss.max*.5?1.8:boss.id==='berryKing'?3.5:boss.id==='chocoLord'?2.8:2.3;}boss.attackTimer-=dt;
