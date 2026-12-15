@@ -23,7 +23,7 @@
   const PAGES = [
     {
       title: '목표: 보스 8마리 격파',
-      text: () => '디저트 왕국에 슬라임들이 몰려와요. 3,000마리 처치마다 보스가 나타나요. 24,000킬의 케이크 여왕을 격파하고 마지막 유물 상자를 열면 승리예요!',
+      text: () => '디저트 왕국에 슬라임들이 몰려와요. 3,000마리 처치마다 보스가 나타나요. 24,000킬의 케이크 여왕 슬라임을 격파하고 마지막 유물 상자를 열면 승리예요!',
       art: () => svg(field + blob(52, 64, 18, '#f6a0b5') + blob(270, 70, 16, '#a8a0e8') + blob(64, 176, 15, '#f3b875') + blob(262, 172, 19, '#f6a0b5') + slime(160, 128, .3) +
         pill(108, 12, 104, 34, '#fff', '#f2c4d8') + label(160, 30, '👑 3,000킬', 18, '#c83f7c') + emoji(280, 26, 26, '👑'))
     },
@@ -144,7 +144,7 @@
       target: () => panel('.xp-gauge'),
       enter(s) { s.level = level; const n = Math.min(60, Math.max(10, Math.ceil((need() - xp) * 5) + 6)); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 110; addDust(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } },
       tick(s) { return level > s.level; } },
-    { title: '준비 완료!', text: () => '홀케이크 두 개를 합치면 자동으로 소화되어 경험치 +486! 위장이 위쪽 점선을 넘지 않게 조심하고, 3,000킬마다 나오는 보스를 이기고 유물 상자를 여세요. 마지막 케이크 여왕의 상자를 열면 승리예요.',
+    { title: '준비 완료!', text: () => '홀케이크 두 개를 합치면 자동으로 소화되어 경험치 +486! 위장이 위쪽 점선을 넘지 않게 조심하고, 3,000킬마다 나오는 보스를 이기고 유물 상자를 여세요. 마지막 케이크 여왕 슬라임의 상자를 열면 승리예요.',
       target: () => null, info: true }
   ];
   let active = false, index = 0, stepState = {}, focused = null, advancing = 0;

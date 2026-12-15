@@ -3,13 +3,13 @@ const RUN_DURATION=900; // Difficulty scaling cap, not a victory timer.
 const BOSS_KILL_INTERVAL=3000, MAX_RELICS=2;
 const BOSS_SCHEDULE=[
  {id:'berryKing',name:'거대 딸기 슬라임',icon:'🍓',atKills:BOSS_KILL_INTERVAL*1,r:76,hp:900,speed:44,damage:20,color:'#e56b99',radius:95,interval:3.8,patternLabel:'12방향 원형 탄막'},
- {id:'chocoLord',name:'초콜릿 골렘',icon:'🍫',atKills:BOSS_KILL_INTERVAL*2,r:84,hp:4000,speed:45,damage:30,color:'#986346',radius:120,interval:3.4,patternLabel:'9발 조준 부채꼴 탄막'},
- {id:'mintElite',name:'민트 기사',icon:'🌿',atKills:BOSS_KILL_INTERVAL*3,r:64,hp:6500,speed:85,damage:34,color:'#4cbf9b',radius:105,interval:3,patternLabel:'10방향 회전 교차 탄막'},
- {id:'puddingTitan',name:'캐러멜 푸딩 거인',icon:'🍮',atKills:BOSS_KILL_INTERVAL*4,r:92,hp:11000,speed:38,damage:35,color:'#d9a34d',radius:130,interval:3.5,patternLabel:'8방향 이중 탄막 · 연속 충격파'},
- {id:'sodaDragon',name:'탄산 소다 드래곤',icon:'🫧',atKills:BOSS_KILL_INTERVAL*5,r:80,hp:18000,speed:76,damage:36,color:'#79b8ee',radius:110,interval:2.9,patternLabel:'나선형 기포 탄막 · 3연속 추적 범위'},
- {id:'macaronWitch',name:'마카롱 마녀',icon:'🪄',atKills:BOSS_KILL_INTERVAL*6,r:88,hp:27000,speed:60,damage:38,color:'#b78fdf',radius:125,interval:3.0,patternLabel:'양방향 부채꼴 탄막 · 십자 마법진'},
- {id:'waferGuardian',name:'황금 웨하스 수호자',icon:'🧇',atKills:BOSS_KILL_INTERVAL*7,r:98,hp:40000,speed:50,damage:40,color:'#d9ae62',radius:150,interval:3.2,patternLabel:'16방향 교대 탄막 · 주변 4방향 충격파'},
- {id:'cakeQueen',name:'케이크 여왕',icon:'👑',atKills:BOSS_KILL_INTERVAL*8,r:104,hp:55000,speed:54,damage:42,color:'#d38adf',radius:145,interval:3.1,final:true,patternLabel:'18방향·11발 교대 / 50% 이하 24방향·13발 격노'}
+ {id:'chocoLord',name:'초콜릿 골렘 슬라임',icon:'🍫',atKills:BOSS_KILL_INTERVAL*2,r:84,hp:4000,speed:45,damage:30,color:'#986346',radius:120,interval:3.4,patternLabel:'9발 조준 부채꼴 탄막'},
+ {id:'mintElite',name:'민트 기사 슬라임',icon:'🌿',atKills:BOSS_KILL_INTERVAL*3,r:64,hp:6500,speed:85,damage:34,color:'#4cbf9b',radius:105,interval:3,patternLabel:'10방향 회전 교차 탄막'},
+ {id:'puddingTitan',name:'거대 푸딩 슬라임',icon:'🍮',atKills:BOSS_KILL_INTERVAL*4,r:92,hp:11000,speed:38,damage:35,color:'#d9a34d',radius:130,interval:3.5,patternLabel:'8방향 이중 탄막 · 연속 충격파'},
+ {id:'sodaDragon',name:'탄산 소다 슬라임',icon:'🫧',atKills:BOSS_KILL_INTERVAL*5,r:80,hp:18000,speed:76,damage:36,color:'#79b8ee',radius:110,interval:2.9,patternLabel:'나선형 기포 탄막 · 3연속 추적 범위'},
+ {id:'macaronWitch',name:'마카롱 마법 슬라임',icon:'🍬',atKills:BOSS_KILL_INTERVAL*6,r:88,hp:27000,speed:60,damage:38,color:'#b78fdf',radius:125,interval:3.0,patternLabel:'양방향 부채꼴 탄막 · 십자 마법진'},
+ {id:'waferGuardian',name:'황금 웨하스 슬라임',icon:'🧇',atKills:BOSS_KILL_INTERVAL*7,r:98,hp:40000,speed:50,damage:40,color:'#d9ae62',radius:150,interval:3.2,patternLabel:'16방향 교대 탄막 · 주변 4방향 충격파'},
+ {id:'cakeQueen',name:'케이크 여왕 슬라임',icon:'👑',atKills:BOSS_KILL_INTERVAL*8,r:104,hp:55000,speed:54,damage:42,color:'#d38adf',radius:145,interval:3.1,final:true,patternLabel:'18방향·11발 교대 / 50% 이하 24방향·13발 격노'}
 ];
 const CAMPAIGN_STAGES=[
  {name:'딸기 설탕 평원',palette:['#f4d9ba','#f9e3c8'],accent:'#d99b86',enemy:0},
@@ -142,8 +142,22 @@ const campaign=(()=>{
  function drawBoss(ctx,e){
   ctx.save();ctx.translate(e.x,e.y-(e.lift||0));const r=e.r;
   ctx.strokeStyle='#ffe17d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r+8,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle='#ffdf89';ctx.strokeStyle='#754258';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-r*.66,-r*.82);ctx.lineTo(-r*.85,-r*1.43);ctx.lineTo(-r*.3,-r*1.18);ctx.lineTo(0,-r*1.65);ctx.lineTo(r*.3,-r*1.18);ctx.lineTo(r*.85,-r*1.43);ctx.lineTo(r*.66,-r*.82);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.font='bold '+Math.round(r*.56)+'px system-ui';ctx.textAlign='center';ctx.fillText(e.icon,0,-r*.5);
+  // All bosses retain the same round slime body. Distinct dessert accessories sit on its head.
+  ctx.strokeStyle='#754258';ctx.lineWidth=2;
+  if(e.id==='puddingTitan'){
+   ctx.fillStyle='#c47a39';ctx.beginPath();ctx.ellipse(0,-r*.83,r*.55,r*.19,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#ffe6a6';ctx.beginPath();ctx.ellipse(-r*.15,-r*.9,r*.23,r*.055,-.1,0,Math.PI*2);ctx.fill();
+  }else if(e.id==='sodaDragon'){
+   for(const [x,y,s] of [[-.34,-1.02,.18],[.09,-1.25,.23],[.37,-.91,.15]]){ctx.fillStyle='#c9f0ff';ctx.strokeStyle='#f4fcff';ctx.beginPath();ctx.arc(x*r,y*r,s*r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffffbb';ctx.beginPath();ctx.arc((x-s*.28)*r,(y-s*.28)*r,s*r*.25,0,Math.PI*2);ctx.fill();}
+  }else if(e.id==='macaronWitch'){
+   ctx.fillStyle='#e6a3db';ctx.beginPath();ctx.ellipse(0,-r*.94,r*.42,r*.20,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#fff0c9';ctx.lineWidth=r*.085;ctx.beginPath();ctx.moveTo(-r*.36,-r*.94);ctx.lineTo(r*.36,-r*.94);ctx.stroke();ctx.fillStyle='#fff9f4';ctx.beginPath();ctx.ellipse(-r*.14,-r*1.04,r*.13,r*.035,-.12,0,Math.PI*2);ctx.fill();
+  }else if(e.id==='waferGuardian'){
+   ctx.save();ctx.translate(0,-r*.99);ctx.rotate(-.22);ctx.fillStyle='#ffe2a1';ctx.strokeStyle='#a77748';ctx.lineWidth=r*.025;ctx.fillRect(-r*.29,-r*.23,r*.58,r*.46);ctx.strokeRect(-r*.29,-r*.23,r*.58,r*.46);ctx.beginPath();for(let i=-2;i<=2;i++){ctx.moveTo(i*r*.105,-r*.23);ctx.lineTo(i*r*.105,r*.23);}for(let i=-1;i<=1;i++){ctx.moveTo(-r*.29,i*r*.12);ctx.lineTo(r*.29,i*r*.12);}ctx.stroke();ctx.restore();
+  }else{
+   ctx.fillStyle='#ffdf89';ctx.beginPath();ctx.moveTo(-r*.66,-r*.82);ctx.lineTo(-r*.85,-r*1.43);ctx.lineTo(-r*.3,-r*1.18);ctx.lineTo(0,-r*1.65);ctx.lineTo(r*.3,-r*1.18);ctx.lineTo(r*.85,-r*1.43);ctx.lineTo(r*.66,-r*.82);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.font='bold '+Math.round(r*.56)+'px system-ui';ctx.textAlign='center';ctx.fillText(e.icon,0,-r*.5);
+  }
+  ctx.textAlign='center';
   ctx.font='bold 17px system-ui';ctx.lineWidth=5;ctx.strokeStyle='#432638';ctx.fillStyle='#fff2bb';ctx.strokeText(e.name,0,-r*1.85);ctx.fillText(e.name,0,-r*1.85);
   if(e.final&&e.hp<=e.max*.5){ctx.font='bold 12px system-ui';ctx.strokeText('격노',0,r+24);ctx.fillStyle='#ff81a8';ctx.fillText('격노',0,r+24);}
   ctx.restore();
