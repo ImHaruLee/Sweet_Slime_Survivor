@@ -110,7 +110,7 @@ const CHARACTERS = [
     "h": 90,
     "skill": "🍪 회전 쿠키",
     "shape": "작고 각진 위장",
-    "desc": "모서리를 깎은 작고 단단한 위장. 디저트가 묵직하게 떨어져 거의 튀지 않고 차곡차곡 쌓입니다. 체력이 높습니다.",
+    "desc": "모서리를 깎은 작고 단단한 위장. 강한 중력으로 모든 디저트가 묵직하게 떨어지고, 쌓인 디저트의 하중이 아래로 전달되어 납작하게 눌립니다. 종류에 따른 무게 차이는 없으며 체력이 높습니다.",
     "playable": true,
     "start": "orbit",
     "bounce": 0.05,
@@ -118,9 +118,9 @@ const CHARACTERS = [
     "restitution": 0.3,
     "heal": 0,
     "geometry": "chamfer",
-    "traitName": "단단하고 묵직함",
+    "traitName": "강한 중력 · 압축",
     "trait": "solid",
-    "gravity": 920
+    "gravity": 1500
   },
   {
     "id": "soda",
