@@ -16,6 +16,9 @@
     return '<div class="skill-pop-head"><span class="skill-pop-icon">' + displaySkillIcon(k) + '</span><div><b>' + esc(displaySkillName(k)) + '</b><small>' + (r.fusion ? '✦ 합성 스킬 · ' : '') + 'Lv.' + l + ' / 5' + (l >= 5 ? ' (최대)' : '') + '</small></div></div>' +
       '<p>' + esc(r.desc) + '</p>' +
       (info ? '<p class="skill-pop-note">재료: ' + esc(skills[info.a].name) + ' Lv.5 + ' + esc(skills[info.b].name) + ' Lv.5</p>' : '') +
+      /* absorbed passives (src/fusion.js): the fusion keeps their Lv.5 effect; a regrown passive adds on top */
+      (info ? [info.a, info.b].filter(x => PASSIVE_SKILLS.includes(x)).map(x => '<p class="skill-pop-note">흡수: ' + esc(skills[x].name) + ' Lv.5 효과 계속 유지</p>').join('') : '') +
+      (!r.fusion && absorbed[k] ? '<p class="skill-pop-note">흡수 효과 Lv.' + absorbed[k] + ' + 보유 Lv.' + l + ' = 적용 Lv.' + plv(k) + '</p>' : '') +
       (combos.length ? '<p class="skill-pop-note">합성 가능: ' + combos.join('<br>') + '</p>' : '');
   }
   function relicHtml(el) {

@@ -24,7 +24,7 @@ const extraEvolutions = [
   {a:'cherry',b:'bomb',name:'체리 폭죽',desc:'추가 대상에게 광역 폭발.'}
 ];
 function extraAttacks(dt) {
-  const haste=(1+lv('haste')*.15)*campaign.haste(), scale=1+lv('radius')*.07;
+  const haste=(1+plv('haste')*.15)*campaign.haste(), scale=1+plv('radius')*.07;
   for(const k of ['macaron','cane','sprinkle','marsh','mintwind','pudding','honey','cherry']){
     const l=lv(k); if(!l)continue;
     cool[k]=(cool[k]||0)-dt;if(cool[k]>0)continue;
@@ -58,5 +58,5 @@ function extraAttacks(dt) {
       for(const e of [target,...others.slice(0,evo?3:1)])area(e.x,e.y,35+l*6+(evo?12:0),1.3+l*.65,'#ef6085');
     }
   }
-  if(lv('regen'))p.hp=Math.min(p.maxHp,p.hp+dt*lv('regen')*.35);
+  if(plv('regen'))p.hp=Math.min(p.maxHp,p.hp+dt*plv('regen')*.35);
 }

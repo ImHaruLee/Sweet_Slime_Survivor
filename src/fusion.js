@@ -15,6 +15,12 @@ const fusionPatterns=[
  ['orbit',.24,6.5,1.8,'#f9cc96'],['frost',1.15,24,6,'#b3efff'],['field',1.4,24,6,'#f0a1bc'],['meteor',1.65,34,8,'#ed91ba']
 ];
 const fusionRecipes=[];
+/* V25.5: a passive used as a fusion ingredient is absorbed: its Lv.5 effect stays for the rest of the run.
+   The passive can still be offered again from Lv.1, so it can be raised again for another fusion; its new levels add
+   on top of the absorbed ones, up to an effective Lv.10. Passive formulas read plv(), offers and fusions read lv(). */
+const absorbed={};
+function resetAbsorbed(){for(const k in absorbed)delete absorbed[k];}
+function plv(k){return Math.min(10,(build[k]||0)+(absorbed[k]||0));}
 function initFusions(baseRecipes){
  [...baseRecipes,...fusionExtras].forEach((r,i)=>{
   const id='fusion_'+r.a+'_'+r.b,[pattern,cd,base,growth,color]=fusionPatterns[i];
@@ -26,12 +32,12 @@ const fusionInfo=id=>fusionRecipes.find(r=>r.id===id);
 const eligibleFusions=()=>fusionRecipes.filter(r=>!lv(r.id)&&lv(r.a)===5&&lv(r.b)===5);
 function applyFusion(id){
  const r=fusionInfo(id);if(!r||lv(id)||lv(r.a)!==5||lv(r.b)!==5)return false;
- const consumed=new Set([r.a,r.b]);for(const k of consumed){delete build[k];delete cool[k];}
+ const consumed=new Set([r.a,r.b]);for(const k of consumed){if(PASSIVE_SKILLS.includes(k))absorbed[k]=(absorbed[k]||0)+lv(k);delete build[k];delete cool[k];}
  shots=shots.filter(q=>!consumed.has(q.source));fields=fields.filter(q=>!consumed.has(q.source));boomerangs=boomerangs.filter(q=>!consumed.has(q.source));
  build[id]=1;cool[id]=0;evolved.add(id);progress.discover('evolution',id);juice.evolve();sound.event('evolve');return true;
 }
 function fusionAttacks(dt){
- const haste=(1+lv('haste')*.15)*campaign.haste();
+ const haste=(1+plv('haste')*.15)*campaign.haste();
  for(const r of fusionRecipes){const l=lv(r.id);if(!l)continue;cool[r.id]=(cool[r.id]||0)-dt;if(cool[r.id]>0)continue;
   const targets=nearest(p.x,p.y,18,520),target=targets[0];if(!target)continue;
   const n=r.base+(l-1)*r.growth,range=150+l*16;cool[r.id]=r.cd/haste;
