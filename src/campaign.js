@@ -32,9 +32,9 @@ const RELICS={
  wings:{name:'요정의 날개',icon:'🪽',desc:'이동 속도 +15%, 설탕과 디저트 자석 범위 +45.'}
 };
 const campaign=(()=>{
- let next=0,boss=null,hazards=[],projectiles=[],volleys=[],relics=[],relicChests=[],pending=null,options=[],spent=false,bellKills=0,bellPending=false,finalDefeated=false,finalCleared=false,defeated=0,warned=-1,warnLeft=0,slowT=0,cheerT=0;
+ let next=0,boss=null,hazards=[],projectiles=[],volleys=[],relics=[],relicChests=[],pending=null,options=[],spent=false,bellKills=0,bellPending=false,finalDefeated=false,finalCleared=false,finalEncounter=false,defeated=0,warned=-1,warnLeft=0,slowT=0,cheerT=0;
  const hasRelic=k=>relics.includes(k);
- function reset(){next=0;boss=null;hazards=[];projectiles=[];volleys=[];relics=[];relicChests=[];pending=null;options=[];spent=false;bellKills=0;bellPending=false;finalDefeated=false;finalCleared=false;defeated=0;warned=-1;warnLeft=0;slowT=0;cheerT=0;clearFx();renderRelics();}
+ function reset(){next=0;boss=null;hazards=[];projectiles=[];volleys=[];relics=[];relicChests=[];pending=null;options=[];spent=false;bellKills=0;bellPending=false;finalDefeated=false;finalCleared=false;finalEncounter=false;defeated=0;warned=-1;warnLeft=0;slowT=0;cheerT=0;clearFx();renderRelics();}
  /* V25.5 boss show: a 2.4 s WARNING (red edges + banner), the boss drops in from above with a growing shadow and lands with a shake
     that shoves the small fry back; on defeat a white flash, shake, short slow motion and a banner with the reward. */
  const BOSS_WARN=2.4,BOSS_DROP=.75,BOSS_LIFT=320;
@@ -51,6 +51,7 @@ const campaign=(()=>{
 
  function renderRelics(){const el=$('relicSlots');el.innerHTML=Array.from({length:MAX_RELICS},(_,i)=>{const k=relics[i],r=RELICS[k];return r?'<span class="relic-slot owned" title="'+r.name+' · '+r.desc+(k==='candle'&&spent?' (사용 완료)':'')+'">'+r.icon+'</span>':'<span class="relic-slot" title="보스 유물 상자">◇</span>';}).join('');$('relicCount').textContent=relics.length+' / '+MAX_RELICS;}
  function spawnBoss(spec){
+  if(spec.final)finalEncounter=true;
   const offset=spec.r+170,x=clamp(p.x+(p.x<WORLD_W/2?offset:-offset),spec.r,WORLD_W-spec.r),y=clamp(p.y+(p.y<WORLD_H/2?100:-100),spec.r,WORLD_H-spec.r);
   boss={...spec,boss:true,tier:0,x,y,max:spec.hp,hp:spec.hp,phase:0,attackTimer:2.3+BOSS_DROP,volleyTimer:1.8+BOSS_DROP,volleyCount:0,slow:0,baseSpeed:spec.speed,speed:0,enter:BOSS_DROP,lift:BOSS_LIFT};
   enemies.push(boss);progress.discover('boss',spec.id);say('⚠ '+spec.name+' 등장!');
@@ -103,8 +104,8 @@ const campaign=(()=>{
   defeated++;boss=null;hazards=[];projectiles=[];volleys=[];progress.discover('boss',e.id);
   slowT=.9;cheerT=1.6;pulseClass(arena(),'boss-flash',460);pulseClass($('battle'),'boss-shake',520);sound.event('evolve');
   for(let i=0;i<3;i++)fx.push({x:e.x,y:e.y,r:e.r*(.4+i*.3),max:e.r+140+i*90,life:.5+i*.2,total:.5+i*.2,c:i===1?'#fff6d8':e.color});
-  relicChests.push({x:clamp(e.x,32,WORLD_W-32),y:clamp(e.y,32,WORLD_H-32),final:!!e.final});
-  if(e.final){finalCleared=true;banner('win','FINAL BOSS',e.icon+' '+e.name+' 격파!','마지막 유물 상자를 열어 모험을 완료하세요!',2400);say('마지막 유물 상자를 열어 주세요!');return true;}
+  if(e.final){finalCleared=true;finalDefeated=true;clearFx();say('달콤한 왕국에 평화가 찾아왔어요!');return true;}
+  relicChests.push({x:clamp(e.x,32,WORLD_W-32),y:clamp(e.y,32,WORLD_H-32)});
   p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.18);xp+=8+defeated*5;
   /* reward: a whole-cake party that grows with every boss: 5, 8, 12, 17, 23 ... (+3, +4, +5, ...). Each pair dropped into the
      stomach digests for the big XP bonus. The cakes pop out in a spiral around the boss so they do not pile on each other. */
@@ -117,7 +118,7 @@ const campaign=(()=>{
  }
  function offer(){if(pending||state!=='run'||cheerT>0)return false;const i=relicChests.findIndex(q=>dist(p.x-q.x,p.y-q.y)<42);if(i<0)return false;pending=relicChests.splice(i,1)[0];fx.push({x:pending.x,y:pending.y,r:12,max:90,life:.65,total:.65,c:'#ffe496'});sound.event('chest');options=Object.keys(RELICS).filter(k=>!relics.includes(k));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}options=options.slice(0,3);setState('relic');return true;}
  function renderOffer(){const root=$('choices'),full=relics.length>=MAX_RELICS;root.innerHTML='';$('od').textContent=full?'유물 2개 보유 중 · 추가 획득 불가 · 선택 안 함을 눌러 주세요.':'유물 3개 중 하나를 선택하거나 건너뛸 수 있어요. (최대 2개)';$('relicSkip').hidden=false;$('relicSkip').onclick=skip;options.forEach((k,i)=>{const r=RELICS[k],btn=document.createElement('button');btn.className='choice-card evolution';btn.disabled=full;if(full)btn.title='유물 보유 한도 도달';btn.style.setProperty('--order',i);btn.innerHTML='<div class="choice-row"><div class="choice-rarity">유물 <span class="choice-key">'+(i+1)+'</span></div><div class="choice-icon">'+r.icon+'</div><div class="choice-meta"><strong>'+r.name+'</strong><small>'+r.desc+'</small></div></div>';btn.onclick=()=>choose(i);root.append(btn);});}
- function finishOffer(){const final=pending.final;pending=null;options=[];if(final){finalDefeated=true;setState('win');sync();return;}setState('run');checkLevel();sync();}
+ function finishOffer(){pending=null;options=[];setState('run');checkLevel();sync();}
  function choose(i){if(state!=='relic'||!pending||relics.length>=MAX_RELICS||!options[i])return false;const k=options[i];if(relics.includes(k))return false;relics.push(k);progress.discover('relic',k);renderRelics();sound.event('evolve');finishOffer();return true;}
  function skip(){if(state!=='relic'||!pending)return false;finishOffer();return true;}
  function hurt(n){if(finalCleared||p.inv>0||p.hp<=0)return;if(hasRelic('feather')&&Math.random()<.2){p.inv=.35;say('회피!');return;}p.hp-=n*(1-Math.min(.6,plv('shield')*.08));/* absorbed + regrown shield can reach Lv.10: cap damage reduction at 60% */p.inv=.7;juice.playerHit();sound.event('hurt');if(p.hp<=0&&hasRelic('candle')&&!spent){spent=true;p.hp=p.maxHp*.3;p.inv=2;renderRelics();say('불멸의 촛불!');}}
@@ -171,6 +172,6 @@ const campaign=(()=>{
   ctx.globalAlpha=1;ctx.setLineDash([]);for(const q of projectiles){ctx.beginPath();ctx.arc(q.x,q.y,q.r+2,0,Math.PI*2);ctx.fillStyle='#60314e';ctx.fill();ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle=q.color;ctx.fill();ctx.strokeStyle='#fff8ef';ctx.lineWidth=1.5;ctx.stroke();}ctx.restore();
  }
  function stage(){return Math.min(CAMPAIGN_STAGES.length,defeated+1);}
- function sync(){const bar=$('bossHud');bar.hidden=!boss;if(boss){$('bossName').textContent=boss.icon+' '+boss.name;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('bossValue').textContent=Math.max(0,Math.ceil(boss.hp))+' / '+boss.max;}const target=BOSS_SCHEDULE[next]?.atKills;const text=boss?'보스 전투 중':finalCleared?'마지막 유물 상자':warnLeft>0?'보스 등장 임박':target?'다음 보스 '+Math.max(0,target-kills).toLocaleString('ko-KR')+'킬':'최종 전투';if($('nextBoss').textContent!==text)$('nextBoss').textContent=text;}
- return {reset,tick,killed,stage,timeScale,celebrating:()=>cheerT>0||finalCleared,offer,renderOffer,choose,skip,hurt,damageFactor,renderWorld,drawRelicChests,drawRelicMarkers,drawBoss,drawProjectiles,sync,hasRelic, speed:()=>hasRelic('wings')?1.15:1,magnet:()=>hasRelic('wings')?45:0,haste:()=>hasRelic('crystal')?1.25:1,won:()=>finalDefeated,summary:()=>({bosses:defeated,relics:[...relics]})};
+ function sync(){const bar=$('bossHud');bar.hidden=!boss;if(boss){$('bossName').textContent=boss.icon+' '+boss.name;$('bossHp').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('bossValue').textContent=Math.max(0,Math.ceil(boss.hp))+' / '+boss.max;}const target=BOSS_SCHEDULE[next]?.atKills;const text=boss?'보스 전투 중':finalCleared?'모험 완료!':warnLeft>0?'보스 등장 임박':target?'다음 보스 '+Math.max(0,target-kills).toLocaleString('ko-KR')+'킬':'최종 전투';if($('nextBoss').textContent!==text)$('nextBoss').textContent=text;}
+ return {reset,tick,killed,stage,normalSpawnsAllowed:()=>!finalEncounter,timeScale,celebrating:()=>cheerT>0||finalCleared,offer,renderOffer,choose,skip,hurt,damageFactor,renderWorld,drawRelicChests,drawRelicMarkers,drawBoss,drawProjectiles,sync,hasRelic, speed:()=>hasRelic('wings')?1.15:1,magnet:()=>hasRelic('wings')?45:0,haste:()=>hasRelic('crystal')?1.25:1,won:()=>finalDefeated,summary:()=>({bosses:defeated,relics:[...relics]})};
 })();

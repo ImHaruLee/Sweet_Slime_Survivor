@@ -73,7 +73,7 @@
     if(tab==='skill')return Object.entries(skills).filter(([id,r])=>!r.fusion).map(([id,r])=>({id,icon:r.icon,name:r.name,desc:r.desc+' · 최대 Lv.5'}));
     if(tab==='evolution')return fusionRecipes.map(e=>({id:e.id,icon:skills[e.id].icon,name:e.name,desc:skills[e.a].name+' Lv.5 + '+skills[e.b].name+' Lv.5 → 합성 Lv.1 (최대 Lv.5) · '+e.desc}));
     if(tab==='enemy')return enemyNames.map((name,id)=>({id,icon:enemyTypes[id].icon||'🟣',name,desc:'기본 HP '+enemyTypes[id].hp+' · '+([1,2,5,8].includes(id)?'분열 시 드롭 없음':'드롭 '+names[[0,0,0,0,1,0,1,1,2][id]]+' 1개')+' · '+(id>=6?enemyTypes[id].desc:id===1?'소형 3마리로 분열':id===2?'중형 5마리로 분열':id===5?'대형 3마리로 분열':'일반 적')}));
-    if(tab==='boss')return BOSS_SCHEDULE.map(r=>({id:r.id,icon:r.icon,name:r.name,desc:r.atKills.toLocaleString('ko-KR')+'킬 이후 등장 · HP '+r.hp+' · '+r.patternLabel+' · '+(r.final?'최종 유물 상자 / 승리 조건':'유물 상자 보상')}));
+    if(tab==='boss')return BOSS_SCHEDULE.map(r=>({id:r.id,icon:r.icon,name:r.name,desc:r.atKills.toLocaleString('ko-KR')+'킬 이후 등장 · HP '+r.hp+' · '+r.patternLabel+' · '+(r.final?'격파 시 해피 엔딩 · 신규 일반 적 생성 중단':'유물 상자 보상')}));
     return Object.entries(RELICS).map(([id,r])=>({id,icon:r.icon,name:r.name,desc:r.desc}));
   }
   function renderCodex(){
