@@ -627,3 +627,9 @@ body.touch-ui #sssStage .choice-key{display:none}
   #sssStage .overlay.level-overlay .choice-card .choice-combo{font-size:11.5px;padding:4px 8px}
   #sssStage .overlay.level-overlay .choice-card .choice-row{padding-bottom:9px}
 }
+
+/* Four boss relic slots without stealing the combat panel width. */
+#sssStage .relic-bar #relicSlots{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:6px;min-width:0}
+#sssStage .relic-slot{width:40px;height:40px;font-size:21px}
+#sssStage.sss-compact .relic-slot{width:32px;height:32px;font-size:17px}
+@container sss (max-aspect-ratio: 3/4){#sssStage .relic-bar #relicSlots{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#sssStage .relic-slot,#sssStage.sss-compact .relic-slot{width:clamp(25px,4cqw,34px);height:clamp(25px,4cqw,34px);font-size:17px}}
