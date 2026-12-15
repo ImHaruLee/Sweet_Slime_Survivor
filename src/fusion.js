@@ -50,7 +50,7 @@ function fusionBlades(){
  if(lw){const n=4+Math.floor(lw/2),r=98+lw*8;for(let i=0;i<n;i++){const t=fusionSpin.saw+i*Math.PI*2/n;out.push({x:p.x+Math.cos(t)*r,y:p.y+Math.sin(t)*r,src:'saw'});}}
  return out;
 }
-const bladeHits=(src,reach,amount)=>{for(const b of fusionBlades())if(b.src===src)for(const e of [...enemies])if(e.hp>0&&dist(e.x-b.x,e.y-b.y)<e.r+reach)damage(e,amount);};
+const bladeHits=(src,reach,amount)=>{for(const b of fusionBlades())if(b.src===src)for(const e of [...enemies])if(e.hp>0&&dist(e.x-b.x,e.y-b.y)<e.r+reach)damage(e,amount,b.x,b.y);};
 /* something falls on (x, y) and then hits there (src/skill-fx.js draws it; without it the hit is immediate) */
 function fusionDrop(kind,x,y,delay,r,color,hit){if(window.skillFx)skillFx.drop({kind,x,y,delay,r,color,spin:kind==='shell'?6:0,onLand:hit});else hit();}
 function fusionAttacks(dt){
