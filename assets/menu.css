@@ -10,7 +10,6 @@
 #sssStage .v15-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
 #sssStage .mode-tag{display:inline-block;padding:7px 26px 8px 20px;transform:skewX(-14deg);border-radius:8px 14px 14px 8px;background:linear-gradient(#7a4470,#5b3152);box-shadow:0 0 0 3px #fff,0 5px 0 3px var(--ring-d)}
 #sssStage .mode-tag>span{display:block;transform:skewX(14deg);color:#fff;font-size:16px;letter-spacing:.1em}
-#sssStage .ver-tag{padding:4px 14px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px var(--ring);font-size:13px;letter-spacing:.08em;color:var(--ink-soft)}
 #sssStage .v15-kicker{display:inline-block;padding:4px 16px;border-radius:999px;background:#fff;color:var(--rose-d);font-size:clamp(14px,1.05cqw,19px);letter-spacing:.06em;box-shadow:0 0 0 2px var(--ring)}
 
 /* ---------- title ---------- */
@@ -134,12 +133,13 @@
 }
 @container sss (max-aspect-ratio: 1/1) and (max-width: 900px){
   #sssStage .v15-roster{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(170px,1fr)}
-  /* One column that scrolls. A plain column (not grid rows) so every part keeps its own height when the panel is short:
-     grid rows here shrank below their content and squashed the description and the stat boxes to nothing. */
-  #sssStage .v15-profile{display:flex;flex-direction:column}
-  #sssStage .v15-profile>*{flex:none}
+  /* Same as landscape: name, description and stats on the left, the stomach beside them on the right; the panel scrolls if it is short.
+     Rows are max-content so they keep their own height (auto rows shrank below their content and squashed the description and
+     stat boxes to nothing); the stomach also spans the last 1fr row, so its height never stretches the text rows apart. */
+  #sssStage .v15-profile{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:max-content max-content max-content 1fr;grid-template-areas:"top stomach" "desc stomach" "stats stomach" ". stomach";align-content:start}
   #sssStage .v15-profile p{min-height:0;margin-top:10px}
   #sssStage .v15-profile dl{margin-top:12px}
-  #sssStage .v15-stomach{--stom-h:max(110px,min(14cqh,26cqw,260px));width:auto;align-self:stretch;flex-direction:row;justify-content:center;margin-top:14px;padding:10px 14px}
+  #sssStage .v15-profile dd{font-size:clamp(22px,4.2cqw,34px)}
+  #sssStage .v15-stomach{--stom-h:max(120px,min(20cqh,24cqw,300px));padding:10px 10px 8px}
   #sssStage .v15-select-head{flex-wrap:wrap}
 }
